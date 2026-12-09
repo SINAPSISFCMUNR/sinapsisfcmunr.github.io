@@ -257,8 +257,12 @@ body.editing .fc-back #qz-a{outline-color:var(--bg)}
 .qa summary:hover{color:var(--lime)}
 .who li{transition:transform .15s ease}
 .back{min-height:44px;display:inline-flex;align-items:center}
-@media (max-width:640px){nav{flex-wrap:nowrap}.links{flex-wrap:nowrap;gap:8px}.links a:not(.btn):not([href="#sobre"]){display:none}.links .btn{padding:11px 16px;font-size:14px;min-height:44px;display:inline-flex;align-items:center}.snd{padding:0;width:44px;justify-content:center}.snd span{display:none}.brand small{display:none}.brand{font-size:17px;gap:10px}}
-@media (max-width:360px){.brand .name{display:none}}
+@media (max-width:640px){nav{flex-wrap:nowrap}.links{flex-wrap:nowrap;gap:8px}.links a:not(.btn):not([href="#sobre"]){display:none}
+.links a[href="#sobre"]{display:inline-flex;align-items:center;gap:6px;padding:9px 12px;min-height:44px;border:2px solid var(--lime);border-radius:999px;color:var(--lime);font-weight:700;font-size:14px;white-space:nowrap}
+.links a[href="#sobre"]::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 0 var(--lime);animation:beat 1.8s ease-in-out infinite}.links .btn{padding:11px 16px;font-size:14px;min-height:44px;display:inline-flex;align-items:center}.snd{padding:0;width:44px;justify-content:center}.snd span{display:none}.brand small{display:none}.brand{font-size:17px;gap:10px}}
+@media (max-width:420px){.brand .name{display:none}}
+@media (max-width:360px){.wrap{padding:0 16px}.links{gap:5px}.links .btn{padding:11px 10px;font-size:14px}.links a[href="#sobre"]{padding:9px 8px;font-size:13px}}
+@media (max-width:460px){.brand .name{display:none}}
 @media (prefers-reduced-motion:reduce){.btn,.area,.who li{transition:none}.btn:hover{transform:none}}
 footer{padding:24px 0 96px;border-top:1px solid var(--panel);font-size:14px;color:var(--soft)}
 </style>

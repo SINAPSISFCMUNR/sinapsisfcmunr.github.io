@@ -60,6 +60,9 @@ nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between
 .cta{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
 .cta .text{font-weight:500;padding:16px 0}
 section{padding-bottom:clamp(64px,9vw,96px)}
+.pfree{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--panel);border:2px solid var(--lime);border-radius:18px;padding:14px 18px;font-weight:600;font-size:16px;max-width:760px}
+.pfree span{background:var(--lime);color:var(--bg);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
+.pfeat li b{font-weight:700}
 .plead{margin:0;color:var(--soft);font-size:17px;max-width:640px}
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;align-items:stretch}
 .plan{position:relative;background:var(--panel);border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:14px}
@@ -401,6 +404,7 @@ footer{padding:24px 0 96px;border-top:1px solid var(--panel);font-size:14px;colo
 <section id="precios" class="stack">
 <h2 class="title">Planes y precios</h2>
 <p class="plead">De contado, el paquete cuesta lo mismo que 6 meses de plan mensual, y te llevás todo lo demás.</p>
+<div class="pfree"><span>Gratis</span>En los dos planes, la primera clase es gratis y sin compromiso: probás antes de pagar.</div>
 <div class="plans">
 <div class="plan">
 <div class="pname">Plan mensual</div>
@@ -408,6 +412,7 @@ footer{padding:24px 0 96px;border-top:1px solid var(--panel);font-size:14px;colo
 <div class="prow"><span>1 encuentro por semana</span><b>R$250<small>/mes</small></b></div>
 <div class="prow"><span>2 encuentros por semana</span><b>R$350<small>/mes</small></b></div>
 <ul class="pfeat">
+<li><b>Primera clase gratis y sin compromiso</b></li>
 <li>Cronograma con checklist</li>
 <li>Simulacros de mesa oral</li>
 </ul>
@@ -419,6 +424,7 @@ footer{padding:24px 0 96px;border-top:1px solid var(--panel);font-size:14px;colo
 <div class="prow"><span>1 encuentro por semana</span><b>6× R$280<small>o R$1.500 de contado</small></b></div>
 <div class="prow"><span>2 encuentros por semana</span><b>6× R$390<small>o R$2.100 de contado</small></b></div>
 <ul class="pfeat">
+<li><b>Primera clase gratis y sin compromiso</b></li>
 <li>Encuentros por Google Meet</li>
 <li>Flashcards de Anki</li>
 <li>Tutorial para organizar tus estudios en Notion</li>

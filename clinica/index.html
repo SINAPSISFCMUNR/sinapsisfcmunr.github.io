@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Clínica Médica · Banco de preguntas · SINAPSIS</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Banco de preguntas de Clínica Médica: modo estudio por especialidad, simulacros, curso de ECG y temas clásicos.">
+<meta name="description" content="Banco de preguntas de Clínica Médica: modo estudio por especialidad, simulacros, curso de ECG, flashcards de la mesa oral y temas clásicos.">
 
 <meta name="theme-color" content="#050b14"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -388,6 +388,8 @@ html.intro-on{overflow:hidden}
 /* palabras clave del enunciado: mismo estilo en todas las preguntas */
 .q .kw,.qq .kw{font-weight:600;color:var(--ac,#8fd3ff);text-transform:uppercase;letter-spacing:.03em;font-size:.86em}
 .kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}@media (max-width:760px){.kpis div:nth-child(3){border-left:1px solid var(--ln)!important}.kpis div:nth-child(n+3){border-top:0!important}}
+.mesa-cta{width:100%;min-height:0;margin-top:12px;padding-right:70px}
+@media (max-width:760px){#nav button{min-width:0;font-size:10px!important;letter-spacing:-.02em}#nav button span{white-space:nowrap}}
 [hidden]{display:none!important}
 .lkb{display:inline-flex!important;align-items:center;gap:5px;color:var(--star)!important;border-color:rgba(255,213,138,.4)!important}
 .lkb svg,.lkic svg,.lkli svg{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -445,16 +447,20 @@ const saveE=()=>sv('cm_err',[...ERR]),saveS=()=>sv('cm_star',[...STAR]);
 const h=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');const L='abcd';
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const ESP=[...new Set(POOL.map(x=>x.e))].sort((a,b)=>a.startsWith('Otros')?1:b.startsWith('Otros')?-1:a.localeCompare(b,'es'));
-const IC={inicio:'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',estudiar:'M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5zM4 19.5A1.5 1.5 0 0 0 5.5 21H20',simulacro:'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',errores:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5l5 5M14.5 9.5l-5 5',estrellas:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',clasicos:'M12 3 2 8l10 5 10-5zM2 13l10 5 10-5',ecg:'M3 12h4l2-5 3 10 2.5-7 1.5 2H21'};
+const IC={inicio:'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',estudiar:'M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5zM4 19.5A1.5 1.5 0 0 0 5.5 21H20',simulacro:'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',errores:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5l5 5M14.5 9.5l-5 5',estrellas:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',clasicos:'M12 3 2 8l10 5 10-5zM2 13l10 5 10-5',ecg:'M3 12h4l2-5 3 10 2.5-7 1.5 2H21',mesa:'M8 4h11a1 1 0 0 1 1 1v11M5 8h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM7.500 12.500h5M7.500 15.500h3'};
 const STARP='M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z';
-const TABS=[['inicio','Inicio'],['estudiar','Estudio'],['simulacro','Simulacro'],['ecg','Curso ECG'],['estrellas','Destacadas'],['clasicos','Clásicos']];
+const TABS=[['inicio','Inicio'],['estudiar','Estudio'],['simulacro','Simulacro'],['ecg','Curso ECG'],['mesa','Mesa oral'],['estrellas','Destacadas'],['clasicos','Clásicos']];
 let TAB='inicio',S=null,IMM=ld('cm_imm',false),STREAK=0;const $=id=>document.getElementById(id);
 const pct=(o,n)=>n?Math.round(o/n*100):0;
 function nav(){$('nav').innerHTML=TABS.map(([k,n])=>`<button class="${TAB===k?'on':''}" ${TAB===k?'aria-current="page"':''} onclick="go('${k}')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg><span>${n}</span></button>`).join('');$('foot').textContent=`${POOL.length} preguntas · ${ESP.length} especialidades`;const k=$('streak');if(k)k.textContent=STREAK}
 function setImm(v){IMM=v;sv('cm_imm',v);if(S){MO.still=1;render()}else if(TAB==='simulacro'){MO.still=1;simulacro()}}
 const SW=()=>`<button class="sw ${IMM?'on':''}" role="switch" aria-checked="${IMM}" onclick="setImm(!IMM)"><i></i><span><b>Modo estudio</b><small>Ver la respuesta correcta al instante</small></span></button>`;
 const ECGH='<svg class="ecgline" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 38h150l10-8 10 8h40l6 5 10-41 10 52 7-16h40l14-10 14 10h110l10-8 10 8h40l6 5 10-41 10 52 7-16h40l14-10 14 10H600"/></svg>';
-function go(t){TAB=t;S=null;nav();({inicio,estudiar,simulacro,errores,estrellas,clasicos,ecg:()=>ECG.home()})[t]();scrollTo(0,0)}
+function go(t){TAB=t;S=null;nav();({inicio,estudiar,simulacro,errores,estrellas,clasicos,mesa,ecg:()=>ECG.home()})[t]();scrollTo(0,0)}
+let mesaP=null;function mesa(){if(window.MESA){$('app').replaceChildren(MESA.host);return}
+$('app').innerHTML='<p class="eyebrow">Mesa oral</p><h2>Flashcards de la mesa</h2><p class="lead">Cargando tarjetas…</p>';
+if(!mesaP)mesaP=new Promise((ok,no)=>{const x=document.createElement('script');x.src='mesa.js?v=1';x.onload=ok;x.onerror=no;document.head.append(x)});
+mesaP.then(()=>{if(TAB==='mesa')mesa()}).catch(()=>{mesaP=null;if(TAB==='mesa')$('app').innerHTML='<div class="list"><div class="empty">No se pudieron cargar las tarjetas.<br><br><button class="btn" onclick="go(\'mesa\')">Reintentar</button></div></div>'})}
 const AR='<span class="ar" aria-hidden="true">→</span>';
 function spCards(acc){return `<button class="sp all" onclick="study(null)"><b>Todas mezcladas</b><span class="meta"><span class="num">${POOL.length}</span> preguntas</span></button>`+ESP.map(e=>{const n=POOL.filter(x=>x.e===e).length,a=acc[e];return `<button class="sp" onclick="study(ESP[${ESP.indexOf(e)}])"><b>${h(e)}</b><span class="meta"><span class="num">${n}</span><span class="bar" title="Aciertos en simulacros"><i style="width:${a?pct(a[0],a[1]):0}%"></i></span><span class="num">${a?pct(a[0],a[1])+'%':'—'}</span></span></button>`}).join('')}
 function inicio(){const avg=HIST.length?Math.round(HIST.reduce((s,x)=>s+x.ok/x.n,0)/HIST.length*100)+'%':'—';
@@ -463,6 +469,7 @@ $('app').innerHTML=`<p class="eyebrow">Banco de preguntas</p><h1>Clínica <em>M�
 <button class="card" onclick="startSim(100)">${AR}<span class="tagline">Simulacro</span><b>100 preguntas al azar</b><span>${IMM?'Con la respuesta al instante (modo estudio).':'Sin corrección hasta el final, como en el examen.'}</span></button>
 <button class="card" onclick="startReal()">${AR}<span class="tagline">Selección</span><b>Preguntas seleccionadas</b><span>Una selección de <span class="num">${EX.length}</span> preguntas clave.</span></button></div>
 ${typeof ECG!=='undefined'?ECG.cta():''}
+<button class="card mesa-cta" onclick="go('mesa')">${AR}<span class="tagline">Nuevo · Mesa oral</span><b>Flashcards de la mesa</b><span>548 tarjetas en 58 temas, basadas en 118 relatos de mesas, con repaso espaciado.</span></button>
 <div class="kpis"><div><b>${HIST.length}</b><span>Simulacros</span></div><div><b>${avg}</b><span>Promedio</span></div><div><b>${STAR.size}</b><span>Destacadas</span></div></div>
 ${HIST.length?`<h3>Último simulacro</h3><div class="list">${histRow(HIST.length-1)}</div>`:''}
 <h3>Especialidades</h3><div class="grid">${spCards(accBy())}</div>`}

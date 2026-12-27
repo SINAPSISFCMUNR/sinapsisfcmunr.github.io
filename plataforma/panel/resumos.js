@@ -1,12 +1,14 @@
 /* Meus resumos: textos com fotos, separados por área e por UP.
    Tudo fica neste navegador (IndexedDB) e na conta do aluno (Supabase).
    Cada resumo é {id,up,t,h,m,x}: título, conteúdo, última mudança e x=1 quando excluído. */
+/* MIRA: el profesor está viendo el panel de un alumno. Nada se guarda ni queda copiado en este navegador. */
+const MIRA=!!CUENTA.mira;
 const resDB="sinapsis-resumos-"+CUENTA.id;
 let R=new Map(),resAberto="",resPronto=false,resNuvem=null,resFotos=null;
 const urlsFoto={};let resBase;
 const bd=()=>resBase||(resBase=new Promise((ok,no)=>{const q=indexedDB.open(resDB,1);q.onupgradeneeded=()=>{q.result.createObjectStore("resumos",{keyPath:"id"});q.result.createObjectStore("fotos",{keyPath:"id"})};q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}));
-const noBd=async(loja,modo,f)=>{const b=await bd();return new Promise((ok,no)=>{const t=b.transaction(loja,modo),q=f(t.objectStore(loja));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)})};
-(async()=>{try{for(const r of await noBd("resumos","readonly",l=>l.getAll())){const a=R.get(r.id);if(!a||a.m<r.m)R.set(r.id,r)}}catch(e){console.warn(e)}resPronto=true;if(rota==="resumos")redesenha()})();
+const noBd=async(loja,modo,f)=>{if(MIRA)return null;const b=await bd();return new Promise((ok,no)=>{const t=b.transaction(loja,modo),q=f(t.objectStore(loja));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)})};
+(async()=>{try{for(const r of await noBd("resumos","readonly",l=>l.getAll())||[]){const a=R.get(r.id);if(!a||a.m<r.m)R.set(r.id,r)}}catch(e){console.warn(e)}resPronto=true;if(typeof rota!=="undefined"&&rota==="resumos")redesenha()})();
 const resumosDe=up=>[...R.values()].filter(r=>r.up===up&&!r.x).sort((a,b)=>a.c-b.c);
 const resAviso=t=>{const e=document.getElementById("res-st");if(e)e.textContent=t};
 
@@ -22,13 +24,14 @@ function limpo(html){
 const resSujos=new Set(),resVoo=new Set();let resRel=0,resRelN=0;
 const agora=r=>Math.max(Date.now(),(r?.m||0)+1); // um relógio atrasado não faz uma mudança nova parecer velha
 async function salvaResumo(r){
+  if(MIRA)return;
   R.set(r.id,r);resSujos.add(r.id);resAviso("Guardando");
   try{await noBd("resumos","readwrite",l=>l.put(r));resAviso(resNuvem?"Guardando en tu cuenta":"Guardado en este navegador")}
   catch{resAviso("Este navegador no permitió guardar. Copiá el texto antes de salir.")}
   clearTimeout(resRelN);resRelN=setTimeout(enviaResumos,1200);
 }
 async function enviaResumos(){
-  if(!resNuvem)return;
+  if(MIRA||!resNuvem)return;
   for(const id of [...resSujos]){if(resVoo.has(id))continue;resSujos.delete(id);resVoo.add(id);
     try{await resNuvem.doc(id).set({...R.get(id)});if(!resSujos.size)resAviso(estadoCuenta())}
     catch(e){resSujos.add(id);resAviso("Guardado en este navegador. La cuenta no respondió.")}
@@ -37,10 +40,10 @@ async function enviaResumos(){
 }
 /* fotos: se suben apenas entran; si internet falla, se intenta de nuevo hasta que estén en la cuenta */
 const fotosFaltan=()=>[...R.values()].some(r=>!r.x&&fotosDe(r.h||"").some(f=>!f.arq&&!sinFoto.has(f.id)));
-const estadoCuenta=()=>fotosFaltan()?"Texto guardado en tu cuenta. Falta subir una foto.":"Guardado en tu cuenta";
+const estadoCuenta=()=>MIRA?"Solo lectura":fotosFaltan()?"Texto guardado en tu cuenta. Falta subir una foto.":"Guardado en tu cuenta";
 const sinFoto=new Set();let resSube=false,relSube=0; // sinFoto: la imagen no está en este navegador, no hay qué subir
 async function subeFaltantes(){
-  if(!resFotos||!resNuvem||resSube)return;resSube=true;clearTimeout(relSube);let quedan=false;
+  if(MIRA||!resFotos||!resNuvem||resSube)return;resSube=true;clearTimeout(relSube);let quedan=false;
   for(const r of [...R.values()])if(!r.x)for(const {id,arq} of fotosDe(r.h||"")){
     if(arq||sinFoto.has(id))continue;
     let g;try{g=await noBd("fotos","readonly",l=>l.get(id))}catch{continue}
@@ -75,16 +78,16 @@ function telaPorUp(titulo,txt,base,rotulo,extra=""){
 }
 function resumos(sub){
   const u=UPS.find(x=>x.id===sub);
-  if(!u)return telaPorUp("Mis resúmenes","Elegí el área y la UP. En cada una escribís a tu manera y ponés tus fotos.","resumos",id=>contaR(resumosDe(id).length));
+  if(!u)return telaPorUp(MIRA?"Resúmenes":"Mis resúmenes",MIRA?"Elegí una UP para leer lo que escribió.":"Elegí el área y la UP. En cada una escribís a tu manera y ponés tus fotos."+LEE_PROFE,"resumos",id=>contaR(resumosDe(id).length));
   area=u.a.id;const l=resumosDe(u.id),r=l.find(x=>x.id===resAberto)||l[0];resAberto=r?.id||"";
-  $("#tela").innerHTML=`<header class="r-cab"><a class="volta" href="#resumos">Mis resúmenes</a><h1>${u.a.n} <span>UP ${u.n}</span></h1><p>${esc(tituloUp(u.id))}</p></header>`+
+  $("#tela").innerHTML=`<header class="r-cab"><a class="volta" href="#resumos">${MIRA?"Resúmenes":"Mis resúmenes"}</a><h1>${u.a.n} <span>UP ${u.n}</span></h1><p>${esc(tituloUp(u.id))}</p></header>`+
   `<div class="rs"><nav class="rl" aria-label="Resúmenes de esta UP"><button class="btn" data-f="r-novo" data-v="${u.id}">Nuevo resumen</button>${l.map(x=>`<button class="ri" data-f="r-abre" data-v="${x.id}" aria-current="${x===r}">${esc(x.t)||"Sin título"}</button>`).join("")}${r?`<button class="btn vz r-ch" data-f="r-cheia" aria-pressed="${document.body.classList.contains("cheia")}">${document.body.classList.contains("cheia")?"Salir de pantalla completa":"Pantalla completa"}</button>`:""}</nav>
   ${r?`<article class="cx folha" data-r="${r.id}"><div class="fr-bar" role="toolbar" aria-label="Dar formato y poner fotos"><div class="fr-tx">${BARRA.map(([c,n,t])=>c?`<button type="button" data-ed="${c}" aria-label="${n}" title="${n}">${t}</button>`:"<i></i>").join("")}</div><div class="fr-ft" role="group" aria-label="Foto seleccionada">${BARRA_FT.map(([c,t])=>c?`<button type="button" data-ft="${c}">${t}</button>`:"<i></i>").join("")}</div><label class="fr-foto">${ICF}<span>Foto</span><input type="file" id="r-foto" accept="image/*" multiple></label></div>
    <input class="fr-t" id="r-t" maxlength="120" placeholder="Título del resumen" aria-label="Título del resumen" value="${esc(r.t)}">
    <div class="fr-x" id="r-x" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto del resumen" data-vazio="Escribí acá. También podés pegar o arrastrar fotos."></div><div class="mira" hidden></div>
    <div class="fr-pe"><span id="res-st" role="status">${resNuvem?resSujos.size?"Guardando en tu cuenta":estadoCuenta():"Guardado en este navegador"}</span><button class="tira" data-f="r-tira" data-v="${r.id}">Eliminar resumen</button></div></article>`
-  :`<div class="cx folha vz-r"><h2>${resPronto?"No hay resúmenes en esta UP":"Abriendo tus resúmenes"}</h2><p>${resPronto?"Creá el primero y escribilo con tus palabras.":""}</p></div>`}</div>`;
-  if(r)montaEditor(r);
+  :`<div class="cx folha vz-r"><h2>${MIRA?"Todavía no escribió resúmenes en esta UP":resPronto?"No hay resúmenes en esta UP":"Abriendo tus resúmenes"}</h2><p>${MIRA?"":resPronto?"Creá el primero y escribilo con tus palabras.":""}</p></div>`}</div>`;
+  if(r)(MIRA?muestraResumen:montaEditor)(r);
 }
 const ICF='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.500" cy="10" r="1.500"/><path d="m4 17 5-4 3.500 2.500L16 12l5 4.500"/></svg>';
 /* aparecem na barra quando uma foto está selecionada */
@@ -122,6 +125,12 @@ function vesteFoto(f){ // põe a imagem e as alças, que não são salvas
 function conteudo(x){const c=x.cloneNode(true);c.querySelectorAll("figure").forEach(f=>{const t=f.querySelector("figcaption")?.textContent.trim()||"";f.textContent="";f.removeAttribute("class");f.removeAttribute("style");f.removeAttribute("contenteditable");if(t){const g=document.createElement("figcaption");g.textContent=t;f.append(g)}});return limpo(c.innerHTML)}
 const fotosDe=h=>[...h.matchAll(/data-foto="([\w-]+)"(?:[^>]*?data-arq="([\w-]+)")?/g)].map(m=>({id:m[1],arq:m[2]}));
 
+/* vista del profesor: el mismo texto y las mismas fotos, sin nada para editar */
+function muestraResumen(r){
+  const x=$("#r-x");$("#r-t").readOnly=true;x.contentEditable="false";x.removeAttribute("role");x.removeAttribute("aria-multiline");
+  x.innerHTML=limpo(r.h||"")||"<p>Resumen vacío.</p>";x.querySelectorAll("figure").forEach(vesteFoto);x.querySelectorAll("figcaption").forEach(c=>{c.contentEditable="false";if(!c.textContent)c.remove()});
+  x.querySelectorAll("a").forEach(a=>{a.target="_blank";a.rel="noopener noreferrer";a.referrerPolicy="no-referrer"});
+}
 function montaEditor(r){
   const x=$("#r-x"),t=$("#r-t"),folha=$(".folha");let alcance=null;
   x.innerHTML=limpo(r.h||"")||"<p><br></p>";x.querySelectorAll("figure").forEach(vesteFoto);

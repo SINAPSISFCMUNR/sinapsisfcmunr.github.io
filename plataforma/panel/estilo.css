@@ -291,3 +291,10 @@ figure:hover .alca,figure.sel .alca{opacity:1}.falta .alca{display:none}.alca.ne
 .cuenta a,.cuenta button{min-height:44px;padding:0;border:0;background:none;font:inherit;display:inline-flex;align-items:center;color:var(--ink);text-decoration:underline;text-underline-offset:4px;cursor:pointer}.cuenta a:hover,.cuenta button:hover{color:var(--lima)}
 
 #tela .cx li{overflow-wrap:anywhere}
+
+/* el profesor mirando el panel de un alumno */
+.faja{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 18px;padding:8px 20px;border-radius:18px;background:var(--lima);color:#0B3D2E;overflow-wrap:anywhere}.faja p{margin:0}
+.faja a{min-height:44px;display:inline-flex;align-items:center;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.viendo :is(.mudar,.mais,.fr-bar,.alca,.aba[href="#jogo"],.aba[href="#atlas"],[data-f=sobe],[data-f=tira-i],[data-f=zera],[data-f=r-novo],[data-f=r-tira]){display:none}
+.viendo .it input,.viendo figure img{cursor:default}
+@media(max-width:820px){.faja{border-radius:0;padding:8px 16px}}

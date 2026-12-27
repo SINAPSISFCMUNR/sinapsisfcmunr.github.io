@@ -1,9 +1,17 @@
 "use strict";
 /* Abre el panel solo con acceso activo, trae el contenido y conecta el guardado con Supabase.
+   Con ?alumno=ID, el administrador abre el panel de ese alumno solo para leer. RLS permite esa lectura únicamente al
+   administrador y no deja que nadie escriba en la cuenta de otro.
    CUENTA = quién es; NUBE.use("db"|"user"|"assets") = lo que app.js y resumos.js usan para guardar. */
 (async()=>{
-  const {sb,yo,cierra}=await abrePuerta("../"),id=yo.id;
+  const {sb,yo,cierra}=await abrePuerta("../"),pide_=new URLSearchParams(location.search).get("alumno");let quien=yo;
   const bien=({data,error})=>{if(error)throw error;return data};
+  if(pide_&&pide_!==yo.id){
+    if(yo.role!=="admin"||!/^[0-9a-f-]{36}$/i.test(pide_)){location.replace("./");return}
+    try{quien=bien(await sb.from("profiles").select("id,usuario,nombre,role,ultimo_ingreso").eq("id",pide_).eq("role","aluno").single())}
+    catch{document.body.hidden=false;document.querySelector("#tela").innerHTML='<div class="cx"><h2>No pude abrir el panel de este alumno</h2><p class="vazio">Recargá la página o elegilo de nuevo en la lista.</p><a class="btn" href="../#alunos">Volver a mis alumnos</a></div>';return}
+  }
+  const id=quien.id,mira=quien!==yo,soloLee=()=>{if(mira)throw Error("solo lectura")};
 
   /* ---- progreso ---- */
   const oyeP={};let escrituras=0;
@@ -15,7 +23,7 @@
       for(const k in oyeP)oyeP[k]({exists:filas.has(k),data:()=>({v:filas.get(k)})});return}
   }
   const doc=ruta=>{const k=ruta.split("/").pop();return{
-    async set({v}){escrituras++;try{bien(await sb.from("progreso").upsert({alumno:id,clave:k,valor:v},{onConflict:"alumno,clave"}))}finally{escrituras++}},
+    async set({v}){soloLee();escrituras++;try{bien(await sb.from("progreso").upsert({alumno:id,clave:k,valor:v},{onConflict:"alumno,clave"}))}finally{escrituras++}},
     onSnapshot(f){oyeP[k]=f;pide()}}};
 
   /* ---- resúmenes ---- */
@@ -30,7 +38,7 @@
     oyeR({docs:[...vistos.values()].map(r=>({id:r.id,data:()=>r}))});
   }
   const coleccion=()=>({
-    doc:rid=>({async set(r){
+    doc:rid=>({async set(r){soloLee();
       const [f]=bien(await sb.from("resumenes").upsert({alumno:id,id:rid,up:r.up,titulo:r.t||"",html:r.h||"",creado:r.c,m:r.m,borrado:!!r.x},{onConflict:"alumno,id"}).select("m"));
       if(f.m>r.m)pide(true);else vistos.set(rid,{...r}); // en la cuenta ya había algo más nuevo: se trae
     }}),
@@ -38,7 +46,7 @@
 
   /* ---- fotos: carpeta privada de cada alumno ---- */
   const fotos={
-    async upload(b,fid){const {error}=await sb.storage.from("fotos").upload(id+"/"+fid+".jpg",b,{contentType:"image/jpeg"});
+    async upload(b,fid){soloLee();const {error}=await sb.storage.from("fotos").upload(id+"/"+fid+".jpg",b,{contentType:"image/jpeg"});
       if(error&&!(String(error.statusCode)==="409"||/already exists|duplicate/i.test(error.message)))throw error;return{id:fid}},
     async delete(){}}; // la foto de un resumen eliminado queda en la cuenta, para poder recuperarla
 
@@ -52,7 +60,7 @@
   }
   addEventListener("online",pide);addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-ultima>10000)pide()});
 
-  window.CUENTA={...yo,foto:async fid=>bien(await sb.storage.from("fotos").download(id+"/"+fid+".jpg")),salir:()=>cierra("")};
+  window.CUENTA={...quien,mira,foto:async fid=>bien(await sb.storage.from("fotos").download(id+"/"+fid+".jpg")),salir:()=>cierra("")};
   window.NUBE={use:async q=>q==="db"?{doc,collection:coleccion}:q==="user"?{id:async()=>id}:fotos};
 
   /* el contenido de la mentoría no está en el sitio: el banco lo entrega solo a quien tiene acceso */
@@ -60,6 +68,6 @@
   const PIEZAS=["AREAS","CARTOES","LICOES","PERGUNTAS","GUIA"],hay=new Map(filas.map(f=>[f.clave,f.valor]));document.body.hidden=false;
   if(PIEZAS.some(k=>!hay.has(k))){document.querySelector("#tela").textContent="No pude abrir el contenido. Recargá la página en un momento.";return}
   for(const k of PIEZAS)window[k]=hay.get(k);
-  sb.rpc("marca_ingreso").then(()=>{},()=>{});
+  if(!mira)sb.rpc("marca_ingreso").then(()=>{},()=>{});
   cargaScripts("atlas3d/painel.js","purify.min.js","resumos.js","app.js");
 })().catch(()=>{});

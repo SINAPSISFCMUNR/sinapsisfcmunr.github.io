@@ -42,3 +42,4 @@ form{display:grid;gap:18px}.rot{display:grid;gap:7px;font-weight:600;font-size:1
 .ven{font-size:14px;color:var(--mu);display:grid;gap:4px}.ven .campo{min-height:44px;padding:8px 12px;border-radius:12px;font-size:15px}.ac-b{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}.ac-b .sim{background:var(--lima);color:#0B3D2E;border-color:var(--lima);font-weight:600}
 .cuantos{margin:28px 0 12px;font-size:1.3rem}.nota{margin-top:12px;font-size:15px;color:var(--mu)}#captcha:empty{display:none}.pilha .btn{display:grid;place-items:center;text-decoration:none}
 @media(max-width:1000px){.lista .al{grid-template-columns:1fr 1fr}.ac-b{justify-content:flex-start}}@media(max-width:560px){.lista .al{grid-template-columns:1fr}}
+.ac-b a{min-height:44px;padding:0 12px;border-radius:12px;display:inline-flex;align-items:center;color:var(--lima);font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:4px}.ac-b a:hover{background:rgba(243,247,238,.08)}

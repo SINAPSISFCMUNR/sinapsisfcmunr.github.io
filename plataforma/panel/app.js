@@ -7,6 +7,7 @@ const mais=(n,d=new Date())=>{const x=new Date(d);x.setDate(x.getDate()+n);retur
 const pl=(n,um,varios)=>n+" "+(n===1?um:varios);
 const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
+const LEE_PROFE=!MIRA&&CUENTA.role==="aluno"?" Tu profesor puede leerlos.":"";
 const PASSOS=["Leer la introducción","Responder las preguntas clave","Repasar las flashcards","Hacer las preguntas","Hacer un simulacro de mesa oral"];
 /* checklists guardados antes da tradução: o texto original em português vira espanhol na leitura */
 const ANTES={"Ler a introdução":PASSOS[0],"Responder às perguntas-chave":PASSOS[1],"Revisar os flashcards":PASSOS[2],"Fazer as questões":PASSOS[3],"Fazer um simulado de mesa oral":PASSOS[4]};
@@ -18,19 +19,20 @@ const abertas=AREAS.filter(a=>a.u),UPS=abertas.flatMap(a=>Array.from({length:a.u
 /* ---------- progresso: fica na conta de quem usa; sem conta, neste navegador ---------- */
 const VAZIO={cfg:{},passos:{},ups:{},rev:{},meus:{},resp:{},tarefas:{},dias:{},listas:{}}; // passos e tarefas: formato antigo, só leitura
 const S=JSON.parse(JSON.stringify(VAZIO)),CH="sinapsis-painel-"+CUENTA.id; // cada cuenta tiene su propia copia en el navegador
-try{const g=JSON.parse(localStorage.getItem(CH)||"{}");for(const k in VAZIO)if(g[k])S[k]=g[k]}catch{}
+if(!MIRA)try{const g=JSON.parse(localStorage.getItem(CH)||"{}");for(const k in VAZIO)if(g[k])S[k]=g[k]}catch{}
 let docs=null;const sujos=new Set(),FALTA=CH+"-falta",lidos=new Set(),emVoo={};let rel=0;
 /* lo que todavía no llegó a la cuenta queda anotado, para mandarlo aunque se cierre la página */
-try{for(const k of JSON.parse(localStorage.getItem(FALTA)||"[]"))if(k in VAZIO)sujos.add(k)}catch{}
+if(!MIRA)try{for(const k of JSON.parse(localStorage.getItem(FALTA)||"[]"))if(k in VAZIO)sujos.add(k)}catch{}
 const anota=()=>{try{localStorage.setItem(FALTA,JSON.stringify([...new Set([...sujos,...Object.keys(emVoo).filter(k=>emVoo[k])])]))}catch{}};
-const aviso=t=>$("#salvo").textContent=t;
+const aviso=t=>$("#salvo").textContent=MIRA?"Solo lectura":t;
 function guarda(k,conta=true){
+  if(MIRA)return;
   if(conta){const h=dia();S.dias[h]=(S.dias[h]||0)+1;sujos.add("dias")}
   sujos.add(k);anota();try{localStorage.setItem(CH,JSON.stringify(S))}catch{}
   clearTimeout(rel);rel=setTimeout(envia,500);numeros();
 }
 async function envia(){
-  if(!docs)return;
+  if(MIRA||!docs)return;
   for(const k of [...sujos]){
     if(!lidos.has(k)||emVoo[k])continue;
     sujos.delete(k);emVoo[k]=true;
@@ -54,7 +56,7 @@ async function conecta(){
         if(!lidos.has(k)){lidos.add(k);if(v)S[k]=sujos.has(k)?{...v,...S[k]}:{...v};if(sujos.size)envia()}
         else if(v&&!sujos.has(k)&&!emVoo[k])S[k]={...v};else return;
         if(lidos.size===Object.keys(VAZIO).length&&!sujos.size)aviso("Progreso guardado en tu cuenta.");
-        try{localStorage.setItem(CH,JSON.stringify(S))}catch{}
+        if(!MIRA)try{localStorage.setItem(CH,JSON.stringify(S))}catch{}
         numeros();redesenha();
       },()=>aviso("Tu progreso está en este navegador. La cuenta no respondió."))}
   }catch{}
@@ -100,7 +102,7 @@ function inicio(){
   const h=new Date(),t=totais(),r=respondidas().length,pd=pendentes().length,and=UPS.filter(u=>feitos(u.id)&&!completa(u.id)).length;
   const vv=UPS.filter(u=>quantos(u.id)&&!completa(u.id)),prox=vv.find(u=>feitos(u.id))||vv[0],seg=mais(-((h.getDay()+6)%7),h);
   const passo=prox&&lista(prox.id).i.find(x=>!x.f)?.t,sg=seguidos();
-  $("#tela").innerHTML=`<header class="topo"><h1><span id="oi">${saudacao()}</span>, Doctor</h1><p>${h.toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"})}. ${pd?`Tenés ${pl(pd,"flashcard","flashcards")} para repasar hoy.`:"Las flashcards de hoy están al día."}</p><p class="cuenta">${esc(CUENTA.nombre)}${CUENTA.role==="admin"?`<a href="../#alunos">Mis alumnos</a>`:""}<button type="button" id="salir">Salir</button></p></header>
+  $("#tela").innerHTML=`<header class="topo"><h1>${MIRA?`Panel de <span>${esc(CUENTA.nombre)}</span>`:`<span id="oi">${saudacao()}</span>, Doctor`}</h1><p>${MIRA?(CUENTA.ultimo_ingreso?"Último ingreso: "+new Date(CUENTA.ultimo_ingreso).toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"})+".":"Todavía no ingresó."):h.toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"})+". "+(pd?`Tenés ${pl(pd,"flashcard","flashcards")} para repasar hoy.`:"Las flashcards de hoy están al día.")}</p>${MIRA?"":`<p class="cuenta">${esc(CUENTA.nombre)}${CUENTA.role==="admin"?`<a href="../#alunos">Mis alumnos</a>`:""}<button type="button" id="salir">Salir</button></p>`}</header>
   <div class="g1"><section class="cd" id="cd" aria-label="Cuenta regresiva"></section>
   <section class="cx cal" aria-label="Agenda"><div class="hoje"><b>${h.getDate()}</b><span><strong>${h.toLocaleDateString("es-AR",{month:"long"})}</strong>${h.getFullYear()}</span></div>
    <div class="sem">${[0,1,2,3,4,5,6].map(i=>{const d=mais(i,seg),k=dia(d);return`<div class="${k===dia()?"ho":""} ${S.dias[k]?"fez":""}" ${S.dias[k]?'title="Día con estudio"':""}>${"LMMJVSD"[i]}<b>${d.getDate()}</b><i></i></div>`}).join("")}</div>
@@ -109,9 +111,9 @@ function inicio(){
    <a class="k" href="#unidades"><span>Temas completados</span><b>${t.p}%</b><small>${t.ok} de ${t.n} en las unidades</small></a>
    <a class="k" href="#unidades"><span>Unidades completadas</span><b>${UPS.filter(u=>completa(u.id)).length}</b><small>de ${UPS.length} unidades problema</small></a>
    <a class="k" href="#perguntas"><span>Aciertos en el banco</span><b>${r?Math.round(acertos()/r*100)+"%":"0"}</b><small>${r?`${acertos()} de ${r} respondidas`:"ninguna respondida todavía"}</small></a>
-   <a class="k" href="#flashcards"><span>Días seguidos</span><b>${sg}</b><small>${sg?"estudiando sin parar":"empezá hoy"}</small></a></section>
+   <a class="k" href="#flashcards"><span>Días seguidos</span><b>${sg}</b><small>${sg?"estudiando sin parar":MIRA?"sin racha ahora":"empezá hoy"}</small></a></section>
   <div class="g2"><section class="cx"><h2>Progreso por área</h2>${abertas.map(a=>{const x=soma(UPS.filter(u=>u.a===a).map(u=>u.id));return`<div class="pa">${icone(a)}<b>${a.n}</b><small>${x.ok} de ${x.n}</small>${barra(x.p)}</div>`}).join("")}</section>
-  <section class="cx prox"><h2>${prox&&feitos(prox.id)?"Seguí donde lo dejaste":"Próxima unidad"}</h2>${prox?`<div class="up">${prox.a.n} · UP ${prox.n}</div><p>${tituloUp(prox.id)?esc(tituloUp(prox.id))+". ":""}A continuación: ${esc(passo)}.</p><a class="btn" href="#unidades/${prox.id}">Abrir unidad</a>`:"<p>Completaste todas las unidades.</p>"}</section></div>`;
+  <section class="cx prox"><h2>${prox&&feitos(prox.id)?MIRA?"Dónde quedó":"Seguí donde lo dejaste":"Próxima unidad"}</h2>${prox?`<div class="up">${prox.a.n} · UP ${prox.n}</div><p>${tituloUp(prox.id)?esc(tituloUp(prox.id))+". ":""}A continuación: ${esc(passo)}.</p><a class="btn" href="#unidades/${prox.id}">Abrir unidad</a>`:`<p>${MIRA?"Completó":"Completaste"} todas las unidades.</p>`}</section></div>${LEE_PROFE?`<p class="fonte">Tu profesor puede ver tu progreso, tus notas y tus resúmenes.</p>`:""}`;
   contagem();
 }
 const alvo=()=>S.cfg.data?S.cfg:EXEMPLO;
@@ -139,7 +141,7 @@ let area="cyd";
 function unidades(sub){
   const u=UPS.find(x=>x.id===sub);if(u)return unidade(u);
   const a=AREAS.find(x=>x.id===area);
-  $("#tela").innerHTML=topo("Unidades problema","Elegí el área y abrí una unidad para marcar lo que ya estudiaste y guardar tus notas.")+
+  $("#tela").innerHTML=topo("Unidades problema",MIRA?"Elegí el área y abrí una unidad para ver su checklist y sus notas.":"Elegí el área y abrí una unidad para marcar lo que ya estudiaste y guardar tus notas.")+
   `<div class="ars" role="group" aria-label="Área">${AREAS.map(x=>`<button class="ar" data-f="area" data-v="${x.id}" aria-pressed="${x.id===area}" ${x.u?"":"disabled"}>${icone(x)}<b>${esc(x.n)}</b><small>${x.u?x.u+" unidades":"Próximamente"}</small></button>`).join("")}</div>
   <div class="ups">${UPS.filter(x=>x.a===a).map(x=>{const f=feitos(x.id),n=quantos(x.id),ok=completa(x.id);return`<a class="upc ${ok?"ok":""}" href="#unidades/${x.id}"><b>UP ${x.n}</b><span>${esc(tituloUp(x.id))||(ok?"Completada":f?"En curso":"Sin empezar")}</span><div class="pts" role="img" aria-label="${f} de ${n} pasos">${n>10?`<i class="f" style="flex:${f}"></i><i style="flex:${n-f}"></i>`:lista(x.id).i.map((_,i)=>`<i class="${i<f?"f":""}"></i>`).join("")}</div></a>`}).join("")}</div>`;
 }
@@ -153,8 +155,8 @@ const grupoHtml=(id,g,n)=>{const c=id+":"+g;return`<section class="cx sec"><div 
 const pontos=l=>`<ul class="pontos">${l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
 function unidade(u){
   area=u.a.id;const i=UPS.indexOf(u),pr=UPS[i+1]?.a===u.a?UPS[i+1]:null,g=GUIA[u.id],mexida=S.listas[u.id];
-  const suas=`<section class="cx pilha"><label class="rot">Tema de la unidad<input class="campo" data-up="${u.id}" data-k="t" maxlength="90" placeholder="Escribí el tema de esta UP" value="${esc(tituloUp(u.id))}"></label><label class="rot">Mis notas<textarea class="campo" data-up="${u.id}" data-k="n" maxlength="8000" rows="7" placeholder="Qué toman, en qué me equivoco, qué preguntar en clase">${esc(S.ups[u.id]?.n)}</textarea></label>
-  <div class="linha"><a class="btn vz" href="#flashcards">Flashcards</a><a class="btn vz" href="#perguntas">Preguntas</a><a class="btn vz" href="#resumos/${u.id}">Mis resúmenes</a>${pr?`<a class="btn" href="#unidades/${pr.id}">Ir a la UP ${pr.n}</a>`:""}</div></section>`;
+  const suas=`<section class="cx pilha"><label class="rot">Tema de la unidad<input class="campo" data-up="${u.id}" data-k="t" maxlength="90" placeholder="Escribí el tema de esta UP" value="${esc(tituloUp(u.id))}"></label><label class="rot">${MIRA?"Notas del alumno":"Mis notas"}<textarea class="campo" data-up="${u.id}" data-k="n" maxlength="8000" rows="7" placeholder="${MIRA?"Sin notas en esta UP":"Qué toman, en qué me equivoco, qué preguntar en clase"}">${esc(S.ups[u.id]?.n)}</textarea></label>${LEE_PROFE?`<p class="fonte" style="margin:0">Tu profesor puede leer estas notas.</p>`:""}
+  <div class="linha"><a class="btn vz" href="#flashcards">Flashcards</a><a class="btn vz" href="#perguntas">Preguntas</a><a class="btn vz" href="#resumos/${u.id}">${MIRA?"Resúmenes":"Mis resúmenes"}</a>${pr?`<a class="btn" href="#unidades/${pr.id}">Ir a la UP ${pr.n}</a>`:""}</div></section>`;
   const volta=mexida?`<button class="mais" data-f="modelo" data-v="${u.id}">Volver al checklist original</button>`:"";
   $("#tela").innerHTML=`<a class="volta" href="#unidades">Volver a ${u.a.n}</a>`+topo(`${u.a.n} <span>UP ${u.n}</span>`,g?esc(tituloUp(u.id)):"")+(g?`
   <section class="cx caso" lang="es"><h2>Situación problemática</h2><blockquote>${esc(g.caso)}</blockquote></section>
@@ -184,7 +186,15 @@ function atlas(){if($("#atlas3d"))return;$("#tela").replaceChildren(atlas3d||(at
 /* ---------- flashcards ---------- */
 let fa="",vira=false,livre=null,abreNovo=false;
 const nomeArea=id=>AREAS.find(a=>a.id===id)?.n||"";
+/* vista del profesor: cómo va el alumno con las tarjetas, en lugar de la fila para practicar */
+function flashcardsDe(){
+  const vistas=baralho().filter(c=>S.rev[c.id]),flojas=vistas.filter(c=>!S.rev[c.id].b),suyas=Object.values(S.meus),pd=pendentes().length;
+  $("#tela").innerHTML=topo("Flashcards","Las tarjetas que ya repasó, las que no supo y las que creó.")+
+  `<section class="ks" aria-label="Resumen"><div class="k"><span>Repasadas</span><b>${vistas.length}</b><small>de ${baralho().length} tarjetas</small></div><div class="k"><span>Las supo la última vez</span><b>${vistas.length-flojas.length}</b><small>de ${vistas.length} repasadas</small></div><div class="k"><span>No las supo</span><b>${flojas.length}</b><small>para reforzar</small></div><div class="k"><span>Pendientes hoy</span><b>${pd}</b><small>contando las nuevas</small></div></section>
+  <div class="g2"><section class="cx"><h2>Para reforzar</h2>${flojas.length?pontos(flojas.map(c=>c.q)):`<p class="vazio">${vistas.length?"Supo todas las que repasó.":"Todavía no repasó ninguna."}</p>`}</section><section class="cx"><h2>Creadas por el alumno</h2>${suyas.length?pontos(suyas.map(c=>c.q+" → "+c.a)):`<p class="vazio">Todavía no creó ninguna.</p>`}</section></div>`;
+}
 function flashcards(){
+  if(MIRA)return flashcardsDe();
   const doFiltro=c=>!fa||(fa==="meus"?!!S.meus[c.id]:c.ar===fa),todos=baralho().filter(doFiltro);
   const fila=livre?livre.map(i=>baralho().find(c=>c.id===i)).filter(Boolean):pendentes().filter(doFiltro).sort((a,b)=>(S.rev[a.id]?.d||"").localeCompare(S.rev[b.id]?.d||"")),c=fila[0];
   const prox=todos.map(x=>S.rev[x.id]?.d).filter(d=>d>dia()).sort()[0];
@@ -221,16 +231,16 @@ function avisoCom(txt,volta,fim){
 function fechaAviso(){clearTimeout(relD);$("#avisoD")?.remove();const f=fimD;fimD=null;f?.()}
 
 /* ---------- banco de perguntas ---------- */
-let bm="",bs="",qi=-1,zera=false;
+let bm="",bs="",qi=-1,zera=false,eligio=false;
 const MATS=[...new Set(PERGUNTAS.map(q=>q.m))].sort((a,b)=>a.localeCompare(b,"es"));
 const L="ABCDEF";
 function filtradas(){return PERGUNTAS.map((q,i)=>i).filter(i=>(!bm||PERGUNTAS[i].m===bm)&&(!bs||(bs==="falta"?S.resp[i]==null||i===qi:S.resp[i]!=null&&S.resp[i]!==PERGUNTAS[i].c)))}
 function perguntas(){
-  let ls=filtradas();if(!ls.includes(qi))qi=ls.find(i=>S.resp[i]==null)??ls[0]??-1;
+  let ls=filtradas();if(!ls.includes(qi)||MIRA&&!eligio)qi=ls.find(i=>(S.resp[i]==null)!==MIRA)??ls[0]??-1;
   const q=PERGUNTAS[qi],r=S.resp[qi],p=ls.indexOf(qi),n=respondidas().length,av=q?.e.startsWith("⚠");
   $("#tela").innerHTML=topo("Banco de preguntas",`Nutrición, Tema 1: ${PERGUNTAS.length} preguntas de opción múltiple con explicación.`)+
   `<div class="linha"><div class="fichas" role="group" aria-label="Estado">${[["","Todas"],["falta","Sin hacer"],["erro","Incorrectas"]].map(([v,t])=>`<button class="ficha" data-f="bs" data-v="${v}" aria-pressed="${bs===v}">${t}</button>`).join("")}</div><select class="campo" id="bm" aria-label="Materia" style="width:auto;min-height:44px"><option value="">Todas las materias</option>${MATS.map(m=>`<option ${m===bm?"selected":""}>${esc(m)}</option>`).join("")}</select></div>
-  <div class="bq"><article class="cx">${q?`<div class="qh"><span>${esc(q.m)}</span><span>${p+1} de ${ls.length}</span></div><p class="qt" lang="es">${esc(q.q)}</p>${q.o.map((o,j)=>`<button class="op ${r==null?"":j===q.c?"c":j===r?"e":""}" data-f="op" data-v="${j}" lang="es" ${r==null?"":"disabled"}><b>${L[j]}</b><span>${esc(o)}</span>${r==null?"":j===q.c?"<small>Correcta</small>":j===r?"<small>Tu respuesta</small>":""}</button>`).join("")}<div aria-live="polite">${r==null?"":`<div class="ex"><b>${r===q.c?"¡Correcto!":"Incorrecto"}${av?". Consultá con la cátedra":""}</b><span lang="es">${esc(q.e.replace("⚠","").trim())}</span></div>`}</div>
+  <div class="bq"><article class="cx">${q?`<div class="qh"><span>${esc(q.m)}</span><span>${p+1} de ${ls.length}</span></div><p class="qt" lang="es">${esc(q.q)}</p>${q.o.map((o,j)=>`<button class="op ${r==null?"":j===q.c?"c":j===r?"e":""}" data-f="op" data-v="${j}" lang="es" ${r==null&&!MIRA?"":"disabled"}><b>${L[j]}</b><span>${esc(o)}</span>${r==null?"":j===q.c?"<small>Correcta</small>":j===r?`<small>${MIRA?"Su":"Tu"} respuesta</small>`:""}</button>`).join("")}<div aria-live="polite">${r==null?MIRA?`<p class="vazio">Todavía no respondió esta pregunta.</p>`:"":`<div class="ex"><b>${r===q.c?"¡Correcto!":"Incorrecto"}${av?". Consultá con la cátedra":""}</b><span lang="es">${esc(q.e.replace("⚠","").trim())}</span></div>`}</div>
    <div class="nv"><button class="btn vz" data-f="qp" ${p>0?"":"disabled"}>Anterior</button><button class="btn" data-f="qn" ${p<ls.length-1?"":"disabled"}>Siguiente</button></div>`:`<p class="vazio">No hay preguntas con este filtro.</p>`}</article>
   <aside class="cx"><h2>${n?`${Math.round(acertos()/n*100)}% de aciertos`:"Mapa de preguntas"}</h2><div class="mapa">${ls.map((i,k)=>{const x=S.resp[i],ok=x===PERGUNTAS[i].c;return`<button data-f="ir" data-v="${i}" class="${x==null?"":ok?"c":"e"}" ${i===qi?'aria-current="true"':""} aria-label="Pregunta ${i+1}${x==null?"":ok?", correcta":", incorrecta"}">${i+1}</button>`}).join("")}</div><p class="leg">${acertos()} correctas, ${n-acertos()} incorrectas, ${PERGUNTAS.length-n} por hacer</p>${n?`<button class="btn vz" data-f="zera">${zera?"¿Borrar las respuestas?":"Empezar de nuevo"}</button>`:""}</aside></div>`;
 }
@@ -238,10 +248,12 @@ function perguntas(){
 /* ---------- navegação e ações ---------- */
 const TELAS={inicio,unidades,jogo,atlas,flashcards,perguntas,resumos};let rota="";
 function mostra(nova=true){
+  if(MIRA&&lidos.size<Object.keys(VAZIO).length){$("#tela").innerHTML=`<div class="cx"><h2>Abriendo el panel de ${esc(CUENTA.nombre)}</h2><p class="vazio">Si tarda, revisá internet.</p></div>`;return}
   const [r,sub]=location.hash.slice(1).split("/"),t=TELAS[r]?r:"inicio";if(t!=="resumos"||!sub)document.body.classList.remove("cheia");
   if(nova){fechaAviso();gravaAberto?.();gravaAberto=null;editando=false;zera=false;vira=false;livre=null;abreNovo=false}
   TELAS[t](sub);$$(".aba").forEach(a=>a.getAttribute("href")==="#"+t?(a.setAttribute("aria-current","page"),nova&&a.parentElement.scrollWidth>a.parentElement.clientWidth&&(a.parentElement.scrollLeft=a.offsetLeft-a.parentElement.clientWidth/2+30)):a.removeAttribute("aria-current"));
   if(nova&&rota){scrollTo(0,0);$("#tela").focus({preventScroll:true})}rota=t;
+  if(MIRA)$$("#tela input,#tela textarea").forEach(e=>{if(e.type==="checkbox")e.disabled=true;else e.readOnly=true});
 }
 /* refaz a tela sem perder o foco do teclado */
 function refaz(sel){mostra(false);const e=sel&&$(sel);if(e&&!e.disabled)e.focus({preventScroll:true})}
@@ -271,20 +283,21 @@ const ACOES={...ACOES_R,
   ir(v){qi=+v;refaz(`[data-f=ir][data-v="${v}"]`)},
   zera(){if(!zera){zera=true;return refaz("[data-f=zera]")}zera=false;S.resp={};qi=-1;guarda("resp",false);refaz(".op")}
 };
+const LEEN=new Set(["area","rec","bs","qp","qn","ir","r-abre","r-cheia"]); // lo único que el profesor puede tocar en el panel de un alumno
 const tela=$("#tela");
-tela.addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b)ACOES[b.dataset.f](b.dataset.v,b)});
-tela.addEventListener("change",e=>{const x=e.target;
+tela.addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b||MIRA&&!LEEN.has(b.dataset.f))return;if(/^(qp|qn|ir)$/.test(b.dataset.f))eligio=true;ACOES[b.dataset.f](b.dataset.v,b)});
+tela.addEventListener("change",e=>{const x=e.target;if(MIRA&&x.id!=="bm")return;
   if(x.dataset.c){const id=listaDe(x);muda(id,l=>{l.i.find(i=>i.id===x.dataset.c).f=x.checked},x.checked);placar()}
   else if(x.id==="esc"){escondido=x.checked;refaz("#esc")}
   else if(x.id==="bm"){bm=x.value;refaz("#bm")}});
-tela.addEventListener("input",e=>{const x=e.target;
+tela.addEventListener("input",e=>{const x=e.target;if(MIRA)return;
   if(x.dataset.up){S.ups[x.dataset.up]={...S.ups[x.dataset.up],[x.dataset.k]:x.value};guarda("ups",false);if(x.dataset.k==="t"&&GUIA[x.dataset.up])$(".topo p").textContent=x.value}
   if(x.dataset.e){x.value=x.value.replace(/\n+/g," ");altura(x);muda(listaDe(x),l=>{l.i.find(i=>i.id===x.dataset.e).t=x.value})}
 });
-tela.addEventListener("keydown",e=>{const x=e.target;if(e.isComposing)return;
+tela.addEventListener("keydown",e=>{const x=e.target;if(MIRA||e.isComposing)return;
   if(x.dataset.e&&e.key==="Enter"){e.preventDefault();novoItem(listaDe(x),x.dataset.e)}
   else if(x.dataset.e&&e.key==="Backspace"&&!x.value){e.preventDefault();const id=listaDe(x),i=lista(id).i,k=i.findIndex(z=>z.id===x.dataset.e),ant=i[k-1]?.id;muda(id,l=>{l.i.splice(k,1)});refaz(ant?`[data-e="${ant}"]`:"[data-f=mais]")}});
-tela.addEventListener("submit",e=>{e.preventDefault();const v=s=>$(s).value.trim();
+tela.addEventListener("submit",e=>{e.preventDefault();if(MIRA)return;const v=s=>$(s).value.trim();
   if(e.target.id==="fcd"){S.cfg={...S.cfg,nome:v("#fn")||"Próxima mesa",data:v("#fd")+"T"+v("#fh")};guarda("cfg",false);editando=false;contagem();$(".mudar").focus()}
   if(e.target.id==="fnovo"&&v("#nq")&&v("#na")){S.meus[novoId()]={q:v("#nq"),a:v("#na"),ar:$("#nr").value};abreNovo=true;guarda("meus",false);refaz("#nq")}});
 /* salir: primero termina de guardar; después borra la copia de este navegador, por si la computadora es compartida */
@@ -302,4 +315,8 @@ addEventListener("click",async e=>{
   }
   sujos.clear();resSujos.clear();CUENTA.salir();
 });
+if(MIRA){
+  document.title="SINAPSIS · Panel de "+CUENTA.nombre;document.body.classList.add("viendo");$('.aba[href="#resumos"] span').textContent="Resúmenes";
+  const f=document.createElement("div");f.className="faja";f.innerHTML=`<p>Estás viendo el panel de <b>${esc(CUENTA.nombre)}</b>. Solo lectura.</p><a href="../#alunos">Volver a mis alumnos</a>`;$(".app").prepend(f);
+}
 numeros();mostra();conecta();

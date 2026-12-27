@@ -23,7 +23,7 @@ const enUnMes=()=>{const d=new Date();d.setMonth(d.getMonth()+1);return aDia(d)}
 const wa=t=>`<a class="btn" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Escribir por WhatsApp</a><a class="link sai" href="#entrar">Volver al login</a>`;
 const CRED='<p class="cred">Modelos 3D: <a href="https://lifesciencedb.jp/bp3d/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">BodyParts3D</a>, CC BY 4.0</p>';
 const T={
-  entrar(){return`<section class="porta"><h1>${OI} <span>colega</span></h1><p>Ingresá con el usuario y la contraseña que recibiste.</p>
+  entrar(){return`<section class="porta"><h1>${OI} <span>te damos la bienvenida</span></h1><p>Ingresá con el usuario y la contraseña que recibiste.</p>
     <form id="f-entrar" novalidate><label class="rot">Usuario<input class="campo" id="u" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nombre.apellido" required></label>${campoSenha("s","Contraseña","current-password")}
     <div id="captcha"></div><p class="erro" id="erro" role="alert"></p><button class="btn">Ingresar</button><button type="button" class="link" data-f="esqueci">Olvidé mi contraseña</button><p class="dica" id="dica" role="status"></p></form>${CRED}</section>`},
   primeiro(){return`<section class="porta"><h1>Creá tu <span>contraseña</span></h1><p>Es tu primer ingreso. Desde ahora, solo vos sabés tu contraseña.</p>

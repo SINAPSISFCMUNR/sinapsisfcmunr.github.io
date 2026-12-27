@@ -289,3 +289,5 @@ figure:hover .alca,figure.sel .alca{opacity:1}.falta .alca{display:none}.alca.ne
 
 .cuenta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:15px}.topo .cuenta::first-letter{text-transform:none}
 .cuenta a,.cuenta button{min-height:44px;padding:0;border:0;background:none;font:inherit;display:inline-flex;align-items:center;color:var(--ink);text-decoration:underline;text-underline-offset:4px;cursor:pointer}.cuenta a:hover,.cuenta button:hover{color:var(--lima)}
+
+#tela .cx li{overflow-wrap:anywhere}

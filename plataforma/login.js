@@ -1,0 +1,138 @@
+/* Login de SINAPSIS y pantalla de alumnos (solo para el profesor). Las contraseñas las verifica Supabase, nunca esta página. */
+const $=(s,e=document)=>e.querySelector(s),esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const h=new Date().getHours(),OI=h>=5&&h<12?"Buen día,":h>=12&&h<20?"Buenas tardes,":"Buenas noches,";
+const sb=supabase.createClient(NUBE_URL,NUBE_CLAVE);
+let yo=null,alunos=null,criado=null,ocupado=false; // yo: {id,nombre,role,acceso}; acceso lo dice el servidor
+const campoSenha=(id,rot,auto,regra="")=>`<label class="rot">${rot}${regra?`<span class="regra">${regra}</span>`:""}<span class="senha"><input class="campo" id="${id}" type="password" autocomplete="${auto}" maxlength="72" required><button type="button" data-ver="${id}" aria-label="Mostrar contraseña">Mostrar</button></span></label>`;
+const senhaNova=()=>{const a="abcdefghjkmnpqrstuvwxyz23456789",r=crypto.getRandomValues(new Uint32Array(10));return [...r].map(x=>a[x%a.length]).join("").replace(/^(.{5})/,"$1-")};
+const semAcento=n=>n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const usuarioDe=n=>{const p=semAcento(n).replace(/[^a-z ]/g,"").trim().split(/\s+/).filter(Boolean);return p.length>1?p[0]+"."+p.at(-1):p[0]||""};
+const corta=d=>new Date(d).toLocaleDateString("es-AR",{day:"numeric",month:"short",year:"numeric"});
+const ingreso=a=>a.ultimo_ingreso?"Último ingreso: "+corta(a.ultimo_ingreso):"Todavía no ingresó";
+const vencido=a=>a.expires_at&&new Date(a.expires_at)<=new Date();
+const estado=a=>a.status==="pendente"?["Pendiente","pe"]:a.status==="bloqueado"?["Bloqueado","bl"]:vencido(a)?["Vencido","bl"]:["Activo","ac"];
+const orden=a=>a.status==="pendente"?0:a.status==="ativo"&&vencido(a)?1:a.status==="ativo"?2:3;
+/* el vencimiento es el final de ese día en Rosario (UTC-3) */
+const aDia=t=>t?new Date(new Date(t).getTime()-108e5).toISOString().slice(0,10):"",aFin=d=>d?d+"T23:59:59-03:00":null;
+const enUnMes=()=>{const d=new Date();d.setMonth(d.getMonth()+1);return aDia(d)};
+const wa=t=>`<a class="btn" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Escribir por WhatsApp</a><a class="link sai" href="#entrar">Volver al login</a>`;
+const CRED='<p class="cred">Modelos 3D: <a href="https://lifesciencedb.jp/bp3d/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">BodyParts3D</a>, CC BY 4.0</p>';
+const T={
+  entrar(){return`<section class="porta"><h1>${OI} <span>Doctor</span></h1><p>Ingresá con el usuario y la contraseña que recibiste.</p>
+    <form id="f-entrar" novalidate><label class="rot">Usuario<input class="campo" id="u" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nombre.apellido" required></label>${campoSenha("s","Contraseña","current-password")}
+    <div id="captcha"></div><p class="erro" id="erro" role="alert"></p><button class="btn">Ingresar</button><button type="button" class="link" data-f="esqueci">Olvidé mi contraseña</button><p class="dica" id="dica" role="status"></p></form>${CRED}</section>`},
+  primeiro(){return`<section class="porta"><h1>Creá tu <span>contraseña</span></h1><p>Es tu primer ingreso. Desde ahora, solo vos sabés tu contraseña.</p>
+    <form id="f-primeiro" novalidate>${campoSenha("s1","Contraseña nueva","new-password","Al menos 8 caracteres")}${campoSenha("s2","Repetí la contraseña","new-password")}<p class="erro" id="erro" role="alert"></p><button class="btn">Guardar e ingresar</button><button type="button" class="link" data-f="sai">Volver al login</button></form>${CRED}</section>`},
+  pendiente(){return`<section class="porta"><h1>Tu acceso está <span>pendiente</span></h1><p>Falta confirmar tu pago. Cuando el profesor lo active, ingresás con tu usuario y tu contraseña.</p><div class="pilha">${wa("Hola, quiero confirmar mi acceso a SINAPSIS.")}</div>${CRED}</section>`},
+  vencido(){return`<section class="porta"><h1>Tu acceso <span>venció</span></h1><p>Tus resúmenes y tu progreso siguen guardados. Escribí para renovar y seguís donde lo dejaste.</p><div class="pilha">${wa("Hola, quiero renovar mi acceso a SINAPSIS.")}</div>${CRED}</section>`},
+  bloqueado(){return`<section class="porta"><h1>Tu acceso está <span>bloqueado</span></h1><p>Hablá con el profesor para saber qué pasó.</p><div class="pilha">${wa("Hola, mi acceso a SINAPSIS está bloqueado.")}</div>${CRED}</section>`},
+  alunos(){const pend=(alunos||[]).filter(a=>a.status==="pendente").length;return`<section class="sala"><h1>Alumnos</h1><p>Solo vos ves esta pantalla. <a href="panel/">Abrir el panel</a> <button type="button" class="link" data-f="sai">Salir</button></p>
+    <form class="cx criar" id="f-criar" novalidate><label class="rot">Nombre del alumno<input class="campo" id="an" autocomplete="off" maxlength="60" required></label><label class="rot">Usuario<input class="campo" id="au" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" required></label><label class="rot">Contraseña inicial<input class="campo" id="as" autocomplete="off" value="${senhaNova()}" maxlength="40" required></label><button class="btn">Crear login</button><p class="erro" id="erro" role="alert" style="grid-column:1/-1"></p></form>
+    ${criado?`<section class="cx novo"><h2>${criado.novo?"Login creado, todavía pendiente":"Contraseña nueva creada"}</h2><pre id="msg">${esc(`¡Hola, ${criado.nombre.split(" ")[0]}! Este es tu acceso a SINAPSIS.\n${location.origin+location.pathname}\nUsuario: ${criado.usuario}\nContraseña: ${criado.clave}\nEn el primer ingreso creás tu propia contraseña.`)}</pre><p>Copiá el mensaje ahora: esta contraseña no se vuelve a mostrar.${criado.novo?" El alumno solo entra después de que toques Activar.":""}</p><div><button class="btn pq" data-f="copia">Copiar mensaje</button><button class="btn vz pq" data-f="fecha">Cerrar</button></div></section>`:""}
+    <h2 class="cuantos">${!alunos?"":pend?pend===1?"1 alumno espera que lo actives":pend+" alumnos esperan que los actives":"Ningún alumno pendiente"}</h2>
+    <div class="cx lista">${!alunos?"<p>Abriendo la lista de alumnos.</p>":alunos.length?alunos.map((a,i)=>{const [t,c]=estado(a),at=a.status==="ativo";return`<div class="al ${c}"><div><b>${esc(a.nombre)}</b><span class="us">${esc(a.usuario)}</span></div><div><span class="chapa ${c}">${t}</span><small>${ingreso(a)}</small></div><label class="ven">Vence<input class="campo" type="date" id="v${i}" value="${a.status==="pendente"&&!a.expires_at?enUnMes():aDia(a.expires_at)}"></label><div class="ac-b">${at?`<button data-f="data" data-i="${i}">Guardar fecha</button><button data-f="bloqueia" data-i="${i}">Bloquear</button>`:`<button class="sim" data-f="ativa" data-i="${i}">Activar</button>${a.status==="pendente"?`<button data-f="bloqueia" data-i="${i}">Bloquear</button>`:""}`}<button data-f="senha" data-i="${i}">Nueva contraseña</button></div></div>`}).join(""):"<p>Todavía no creaste ningún alumno.</p>"}</div><p class="nota">Sin fecha, el acceso no vence.</p></section>`}
+};
+/* cada pantalla solo se abre a quien le corresponde; el servidor lo verifica de nuevo en cada pedido */
+const LIBRES=["pendiente","vencido","bloqueado"],ruta=()=>{const t=location.hash.slice(1);return LIBRES.includes(t)?t:t==="alunos"&&yo?.role==="admin"&&yo.acceso==="ativo"||t==="primeiro"&&yo?.acceso==="clave"?t:"entrar"};
+function mostra(foco){const t=ruta();document.body.classList.toggle("prof",t==="alunos");$("#tela").innerHTML=T[t]();if(t==="entrar")captcha();if(foco)scrollTo(0,0);dispatchEvent(new Event("resize"))}
+const erro=(t,...c)=>{$("#erro").textContent=t;document.querySelectorAll("[aria-invalid]").forEach(e=>e.removeAttribute("aria-invalid"));c.forEach(i=>$("#"+i).setAttribute("aria-invalid","true"));if(c[0])$("#"+c[0]).focus()};
+const SINRED="No hay conexión con el servidor. Revisá internet y probá de nuevo.";
+async function servidor(accion,mas={}){ // pide algo a la función "alumnos"; si no sale bien, lanza el texto para mostrar
+  const {data,error}=await sb.functions.invoke("alumnos",{body:{accion,...mas}});if(!error)return data;
+  let t=SINRED;try{t=(await error.context.json()).error||t}catch{}throw t;
+}
+async function lista(){ // RLS: a quien no es administrador el banco solo le devuelve su propio perfil
+  const {data,error}=await sb.from("profiles").select("id,usuario,nombre,status,expires_at,ultimo_ingreso").eq("role","aluno").order("creado",{ascending:false});
+  if(error){alunos=alunos||[];mostra();return erro(SINRED)}
+  alunos=data.sort((a,b)=>orden(a)-orden(b));if(ruta()==="alunos"&&!$("#an")?.value)mostra();
+}
+async function cambia(a,campos){const {data,error}=await sb.from("profiles").update(campos).eq("id",a.id).select("id");if(error)throw SINRED;if(!data.length)throw"No tenés permiso para cambiar a este alumno."}
+/* quién es y adónde va: lo decide el servidor (mi_acceso) */
+async function abre(){
+  const {data:{session}}=await sb.auth.getSession();if(!session){yo=null;return}
+  const [{data:acceso,error},{data,error:e2}]=await Promise.all([sb.rpc("mi_acceso"),sb.from("profiles").select("id,nombre,role").eq("id",session.user.id).maybeSingle()]);
+  if(error||e2){mostra();return erro(SINRED)}
+  if(acceso!=="ativo"&&acceso!=="clave"){await sb.auth.signOut({scope:"local"});yo=null;location.hash=({pendente:"pendiente",vencido:"vencido"})[acceso]||"bloqueado";return mostra(true)}
+  yo={...data,acceso};
+  if(acceso==="clave"){location.hash="primeiro";return mostra(true)}
+  if(yo.role!=="admin")return location.replace("panel/");
+  location.hash="alunos";mostra(true);lista();
+}
+/* CAPTCHA (Turnstile): solo si hay clave en config.js */
+let prueba="",widget=null;
+function captcha(){if(!CAPTCHA)return;prueba="";const pone=()=>{if($("#captcha"))widget=turnstile.render("#captcha",{sitekey:CAPTCHA,theme:"dark",language:"es",callback:t=>prueba=t,"expired-callback":()=>prueba=""})};
+  if(window.turnstile)return pone();if($("#ts"))return;const e=document.createElement("script");e.id="ts";e.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";e.onload=pone;document.head.append(e)}
+/* después de un error, el botón espera: 2, 4, 8... hasta 30 segundos. El límite de verdad es el de Supabase. */
+let fallos=0,espera=0;
+function pausa(){fallos++;espera=Date.now()+Math.min(30,2**fallos)*1000;const c=()=>{const b=$("#f-entrar .btn"),n=Math.ceil((espera-Date.now())/1000);if(!b)return;b.disabled=n>0;b.textContent=n>0?`Esperá ${n} s`:"Ingresar";if(n>0)setTimeout(c,250)};setTimeout(c,0)}
+addEventListener("hashchange",()=>mostra(true));
+addEventListener("input",e=>{if(e.target.id==="an"&&!$("#au").dataset.m)$("#au").value=usuarioDe(e.target.value);if(e.target.id==="au")e.target.dataset.m=1});
+addEventListener("submit",async e=>{e.preventDefault();if(ocupado)return;const v=i=>$("#"+i).value.trim(),b=$(".btn",e.target),t=b.textContent,F=e.target.id;
+  const haz=async f=>{ocupado=true;b.disabled=true;b.textContent="Un momento";erro("");try{await f()}catch(x){erro(typeof x==="string"?x:SINRED)}finally{ocupado=false;b.disabled=false;b.textContent=t}};
+  if(F==="f-entrar"){if(!v("u"))return erro("Escribí tu usuario.","u");if(!v("s"))return erro("Escribí tu contraseña.","s");
+    const quem=semAcento(v("u")).replace(/\s+/g,".");
+    if(Date.now()<espera)return;if(CAPTCHA&&!prueba)return erro("Completá la verificación de seguridad.");
+    return haz(async()=>{const {error:x}=await sb.auth.signInWithPassword({email:correoDe(quem),password:$("#s").value,options:CAPTCHA?{captchaToken:prueba}:undefined});
+      if(!x){fallos=0;return abre()}
+      if(CAPTCHA){prueba="";turnstile.reset(widget)}
+      if(x.status===429){pausa();throw"Hubo muchos intentos. Esperá unos minutos y probá de nuevo."}
+      if(x.status>=400&&x.status<500){erro("El usuario o la contraseña no coinciden. Probá de nuevo.","u","s");return pausa()} // igual si el usuario no existe
+      throw SINRED})}
+  if(F==="f-primeiro"){const s=$("#s1").value;if(s.length<8)return erro("Usá al menos 8 caracteres.","s1");if(s!==$("#s2").value)return erro("Las dos contraseñas son distintas.","s2");
+    return haz(async()=>{const {data:{user}}=await sb.auth.getUser();if(!user)throw"Ingresá de nuevo.";await servidor("mi-clave",{clave:s});
+      const {error:x}=await sb.auth.signInWithPassword({email:user.email,password:s});if(x){yo=null;location.hash="entrar";mostra(true);$("#dica").textContent="Contraseña guardada. Ingresá con ella.";return}await abre()})}
+  if(F==="f-criar"){const n=v("an"),u=semAcento(v("au")),s=v("as");if(!n)return erro("Escribí el nombre del alumno.","an");if(!/^[a-z0-9._-]{3,40}$/.test(u))return erro("En el usuario usá al menos 3 letras sin espacios, números o puntos.","au");if(s.length<8)return erro("La contraseña inicial necesita al menos 8 caracteres.","as");
+    return haz(async()=>{await servidor("crear",{nombre:n,usuario:u,clave:s});criado={nombre:n,usuario:u,clave:s,novo:1};$("#an").value="";await lista();$(".novo button")?.focus()})}});
+addEventListener("click",async e=>{const o=e.target.closest("[data-ver]"),b=e.target.closest("[data-f]");
+  if(o){const c=$("#"+o.dataset.ver),m=c.type==="password";c.type=m?"text":"password";o.textContent=m?"Ocultar":"Mostrar";o.setAttribute("aria-label",m?"Ocultar contraseña":"Mostrar contraseña")}
+  if(!b||b.disabled)return;const f=b.dataset.f,a=alunos?.[b.dataset.i];
+  if(f==="esqueci")$("#dica").textContent="Hablá con el profesor. Te crea una contraseña nueva en el momento.";
+  if(f==="fecha"){criado=null;mostra()}
+  if(f==="sai"){await sb.auth.signOut({scope:"local"});yo=null;alunos=criado=null;location.hash="entrar";mostra(true)}
+  if(["ativa","data","bloqueia","senha"].includes(f)){b.disabled=true;const clave=senhaNova(),i=b.dataset.i,d=$("#v"+i).value,hoy=aDia(Date.now());
+    try{
+      if((f==="ativa"||f==="data")&&d&&d<hoy)throw"La fecha de vencimiento ya pasó. Elegí una fecha futura o dejala vacía.";
+      if(f==="senha"){await servidor("clave",{id:a.id,clave});criado={...a,clave}}
+      else{const c=f==="bloqueia"?{status:"bloqueado"}:{status:"ativo",expires_at:aFin(d)};await cambia(a,c);Object.assign(a,c)}
+    }catch(t){b.disabled=false;erro(typeof t==="string"?t:SINRED);$("#erro").scrollIntoView({block:"center"});return}
+    mostra();const x=f==="senha"?$(".novo button"):$(`.ac-b [data-i="${i}"]`);if(f==="senha")$(".novo").scrollIntoView({block:"center"});x?.focus({preventScroll:f!=="senha"})}
+  if(f==="copia"){const m=$("#msg");try{await navigator.clipboard.writeText(m.textContent);b.textContent="Copiado"}catch{getSelection().selectAllChildren(m);b.textContent="Seleccionado, copialo con el teclado"}}
+});
+mostra();abre().catch(()=>erro(SINRED));
+
+/* frases: metade de estudo, metade da Bíblia (Reina-Valera 1909, conferida versículo a versículo) */
+const FRASES=[["No hace falta saber todo hoy. Solo un poco más que ayer."],["Todo lo puedo en Cristo que me fortalece.","Filipenses 4:13"],["Tu guardapolvo empieza en la página que estudiás ahora."],["No temas, que yo soy contigo.","Isaías 41:10"],["La constancia vale más que el apuro."],["Jehová es mi pastor; nada me faltará.","Salmos 23:1"],["¿Te equivocaste? Mejor acá que en la guardia."],["Encomienda a Jehová tu camino, y espera en él; y él hará.","Salmos 37:5"],["Tu futuro paciente ya cuenta con vos."],["Los que esperan a Jehová tendrán nuevas fuerzas.","Isaías 40:31"],["¿Cansado? Descansá. Pero no aflojes."],["Si Dios por nosotros, ¿quién contra nosotros?","Romanos 8:31"],["Un tema por día también llega a la mesa."],["No temas ni desmayes, porque Jehová tu Dios será contigo.","Josué 1:9"]];
+const DESENHO=4000,FRASE=8000; // milissegundos; a frase fica o dobro para dar tempo de ler
+const calmo=matchMedia("(prefers-reduced-motion:reduce)");let parado=calmo.matches,nf=Math.floor(Math.random()*FRASES.length),trocaDesenho=()=>{};
+const PAUSA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>',TOCA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12l10-6z"/></svg>';
+function frase(){const [t,r]=FRASES[nf],q=$("#frase blockquote");q.classList.add("sai");setTimeout(()=>{q.innerHTML=`<p>${t}</p>${r?`<cite>${r}</cite>`:""}`;q.classList.remove("sai")},calmo.matches?0:260)}
+function botao(){const b=$("#frase button");b.innerHTML=parado?TOCA:PAUSA;b.setAttribute("aria-label",parado?"Volver a pasar dibujos y frases":"Pausar dibujos y frases")}
+$("#frase button").onclick=()=>{parado=!parado;botao()};botao();frase();
+let volta=0;setInterval(()=>{if(parado||document.hidden||document.body.classList.contains("prof"))return;trocaDesenho();if(++volta%(FRASE/DESENHO)===0){nf=(nf+1)%FRASES.length;frase()}},DESENHO);
+
+/* desenhos em 3D: partes claras e um destaque em verde-lima. BodyParts3D, CC BY 4.0, via Human Atlas (MIT). */
+(async()=>{try{
+  const pega=async f=>{const r=await fetch(f+".json");if(!r.ok)throw Error(f);return r.json()};
+  const D=await pega("busto"),H=$("#cena"),r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:/[?&]foto/.test(location.search)});r.setPixelRatio(Math.min(devicePixelRatio,2));r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;H.append(r.domElement);
+  const c=new THREE.Scene(),cam=new THREE.PerspectiveCamera(26,1,.1,10);c.add(new THREE.HemisphereLight(0xf3ffe8,0x0b3d2e,1.1));
+  const l=(k,i,x,y,z)=>{const d=new THREE.DirectionalLight(k,i);d.position.set(x,y,z);c.add(d)};l(0xfffaf0,2.6,-2,3,3);l(0xc6f432,2.2,3,1,-2.500);
+  const claro=new THREE.MeshStandardMaterial({color:0xd9dcc8,roughness:.62,side:THREE.DoubleSide}),lima=new THREE.MeshStandardMaterial({color:0xc6f432,emissive:0x6f9a00,emissiveIntensity:.55,roughness:.45,side:THREE.DoubleSide});
+  const vidro=new THREE.MeshStandardMaterial({color:0xe6ead6,roughness:.5,transparent:true,opacity:.34,depthWrite:false}); // órgãos transparentes, para as artérias aparecerem
+  const malha=(o,m)=>{const b=atob(o.g),u=Uint8Array.from(b,x=>x.charCodeAt(0)),q=new Uint16Array(u.buffer,0,o.v*3),p=new Float32Array(o.v*3);for(let i=0;i<p.length;i++)p[i]=o.min[i%3]+q[i]*(o.max[i%3]-o.min[i%3])/65535;
+    const G=new THREE.BufferGeometry();G.setAttribute("position",new THREE.BufferAttribute(p,3));G.setAttribute("normal",new THREE.BufferAttribute(new Int8Array(u.buffer,o.v*6,o.v*3),3,true));G.setIndex(new THREE.BufferAttribute(new Uint32Array(u.buffer,u.length-o.i*4,o.i),1));return new THREE.Mesh(G,m)};
+  const meio=o=>new THREE.Vector3(...o.min).add(new THREE.Vector3(...o.max)).multiplyScalar(.5);
+  /* o busto fica na própria posição; os outros são centrados e ampliados para encher a mesma moldura */
+  const solto=(...ms)=>{const e=new THREE.Group(),g=new THREE.Group();e.add(g);ms.forEach(m=>g.add(m));const b=new THREE.Box3().setFromObject(g),m=b.getCenter(new THREE.Vector3()),t=b.getSize(new THREE.Vector3());g.position.set(-m.x,-m.y,-m.z);e.userData.k=Math.min(.6/t.y,.56/Math.hypot(t.x,t.z));e.visible=false;return e};
+  const co=malha(D.coracao,lima),m=meio(D.coracao),busto=new THREE.Group();co.geometry.translate(-m.x,-m.y,-m.z);co.position.copy(m);busto.add(malha(D.ossos,claro),co);
+  const L=[busto];c.add(busto);let at=0;
+  let cel=false;const mede=()=>{const w=H.clientWidth,a=H.clientHeight;if(!w||!a)return;r.setSize(w,a,false);cam.aspect=w/a;cel=innerWidth<=900;const y=cel?1.500:1.400,z=cel?1.350:Math.max(1.650,1.200/cam.aspect);cam.position.set(0,y,z);cam.lookAt(0,y,0);cam.updateProjectionMatrix();
+    L.forEach(e=>{if(e!==busto){e.position.y=y;e.scale.setScalar(e.userData.k*(cel?.78:1))}});r.render(c,cam)};
+  const poe=e=>{L.push(e);c.add(e);mede()};
+  addEventListener("resize",mede);busto.rotation.y=.2;mede();const foto=$("#cena picture"),tela=r.domElement;let t0=0;
+  requestAnimationFrame(()=>{tela.classList.add("ok");foto?.remove()}); // o 3D começa na mesma pose da imagem que já estava na tela
+  trocaDesenho=()=>{if(L.length<2)return;tela.classList.add("troca");setTimeout(()=>{L[at].visible=false;at=(at+1)%L.length;L[at].visible=true;if(calmo.matches)r.render(c,cam);tela.classList.remove("troca")},calmo.matches?0:240)};
+  window.vaiDesenho=n=>{L[at].visible=false;at=n;L[at].visible=true;r.render(c,cam)};
+  const anda=t=>{requestAnimationFrame(anda);if(calmo.matches||document.hidden||document.body.classList.contains("prof"))return;t0||=t;t=(t-t0)/1000;L[at].rotation.y=.2+Math.sin(t*.3)*.75;const b=(t*1.1)%1,p=1+.055*(Math.exp(-(((b-.1)/.05)**2))+.6*Math.exp(-(((b-.32)/.06)**2)));co.scale.setScalar(p);r.render(c,cam)};requestAnimationFrame(anda);
+  for(const n of ["irrigacao","cerebro","bronquios","rins","cranio","digestivo","mao"])try{const o=await pega("desenho-"+n);poe(solto(malha(o.ossos,n==="irrigacao"?vidro:claro),malha(o.coracao,lima)))}catch(e){console.warn(e)}
+  document.body.dataset.desenhos=L.length;
+}catch(e){console.warn(e)}})();

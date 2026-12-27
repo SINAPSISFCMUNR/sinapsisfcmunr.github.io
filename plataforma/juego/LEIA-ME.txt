@@ -1,0 +1,10 @@
+ANATOMIA NO TECLADO
+Abra index.html no navegador, ou envie a pasta inteira para qualquer hospedagem de site estático.
+Textos, pistas e lições ficam em dados.js.
+
+Modelos 3D: BodyParts3D, (c) The Database Center for Life Science, licença CC Atribuição-CompartilhaIgual 2.1 Japão
+https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en
+Adaptados (seleção, simplificação e conversão) a partir de OrganUI Skeleton e OMF Atlas (GitHub).
+A lição de rins vem do BodyParts3D 4.0 (CC BY 4.0), via Human Atlas (GitHub).
+Mantenha este crédito. Os arquivos em modelos/ seguem a mesma licença.
+three.js: licença MIT.

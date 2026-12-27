@@ -298,8 +298,3 @@ figure:hover .alca,figure.sel .alca{opacity:1}.falta .alca{display:none}.alca.ne
 .viendo :is(.mudar,.mais,.fr-bar,.alca,.aba[href="#jogo"],.aba[href="#atlas"],[data-f=sobe],[data-f=tira-i],[data-f=zera],[data-f=r-novo],[data-f=r-tira]){display:none}
 .viendo .it input,.viendo figure img{cursor:default}
 @media(max-width:820px){.faja{border-radius:0;padding:8px 16px}}
-/* biblioteca */
-.bib-b .campo{max-width:560px}.bib summary b{flex:1 1 auto;min-width:0}.bib-n{margin:12px 0;min-height:1.5em;color:var(--soft)}.bib+.bib{margin-top:16px}.bib>p{margin-top:6px}
-.bib ol{list-style:none;margin:0;padding:0 0 12px 22px}.bib li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:12px 0;border-top:1px solid var(--ln)}.bib li b{font-weight:600}
-.bib li span{grid-row:2;color:var(--soft);font-size:15px}.bib li small{color:var(--lima);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-@media(max-width:820px){.bib ol{padding-left:0}}

@@ -246,23 +246,8 @@ function perguntas(){
   <aside class="cx"><h2>${n?`${Math.round(acertos()/n*100)}% de aciertos`:"Mapa de preguntas"}</h2><div class="mapa">${ls.map((i,k)=>{const x=S.resp[i],ok=x===PERGUNTAS[i].c;return`<button data-f="ir" data-v="${i}" class="${x==null?"":ok?"c":"e"}" ${i===qi?'aria-current="true"':""} aria-label="Pregunta ${i+1}${x==null?"":ok?", correcta":", incorrecta"}">${i+1}</button>`}).join("")}</div><p class="leg">${acertos()} correctas, ${n-acertos()} incorrectas, ${PERGUNTAS.length-n} por hacer</p>${n?`<button class="btn vz" data-f="zera">${zera?"¿Borrar las respuestas?":"Empezar de nuevo"}</button>`:""}</aside></div>`;
 }
 
-/* ---------- biblioteca UNR: índice de los libros (tema, autores y páginas), sin el texto del libro ---------- */
-let busca="";
-const llano=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-function biblioteca(){
-  $("#tela").innerHTML=topo("Biblioteca UNR","Buscá un tema y encontrá en qué capítulo y en qué páginas del libro está.")+
-  (BIBLIOTECA.length?`${MIRA?"":`<label class="rot bib-b">Buscar tema o autor<input class="campo" id="bib-q" type="search" autocomplete="off" placeholder="Por ejemplo: shock" value="${esc(busca)}"></label>`}<div id="bib-l">${librosHtml()}</div>`:'<div class="cx"><p class="vazio">Todavía no hay libros en la biblioteca.</p></div>');
-}
-function librosHtml(){
-  const q=llano(MIRA?"":busca).split(/\s+/).filter(Boolean);let total=0;
-  const h=BIBLIOTECA.map(l=>{
-    const ps=l.p.map(p=>({...p,c:p.c.filter(c=>{const t=llano([p.t,c[1],c[2]].join(" "));return q.every(x=>t.includes(x))})})).filter(p=>p.c.length),n=ps.reduce((s,p)=>s+p.c.length,0);total+=n;
-    return n?`<section class="cx bib"><h2>${esc(l.t)}</h2><p>${esc(l.s)}</p><p class="fonte">${esc(l.a)}. ${esc(l.e)}.</p>${ps.map(p=>`<details class="gr" ${q.length?"open":""}><summary><b>${esc(p.t)}</b><small>${p.c.length} ${p.c.length===1?"tema":"temas"}</small></summary><ol>${p.c.map(([k,t,a,g])=>`<li><b>${esc(t)}</b><span>Cap. ${k}, ${esc(a)}</span><small>p. ${esc(g)}</small></li>`).join("")}</ol></details>`).join("")}</section>`:""}).join("");
-  return `<p class="bib-n" role="status">${q.length&&total?total+(total===1?" tema encontrado":" temas encontrados"):""}</p>`+(total?h:'<div class="cx"><p class="vazio">No encontré ese tema. Probá con otra palabra.</p></div>');
-}
-
 /* ---------- navegação e ações ---------- */
-const TELAS={inicio,unidades,jogo,atlas,flashcards,perguntas,resumos,biblioteca};let rota="";
+const TELAS={inicio,unidades,jogo,atlas,flashcards,perguntas,resumos};let rota="";
 function mostra(nova=true){
   if(MIRA&&lidos.size<Object.keys(VAZIO).length){$("#tela").innerHTML=`<div class="cx"><h2>Abriendo el panel de ${esc(CUENTA.nombre)}</h2><p class="vazio">Si tarda, revisá internet.</p></div>`;return}
   const [r,sub]=location.hash.slice(1).split("/"),t=TELAS[r]?r:"inicio";if(t!=="resumos"||!sub)document.body.classList.remove("cheia");
@@ -307,7 +292,6 @@ tela.addEventListener("change",e=>{const x=e.target;if(MIRA&&x.id!=="bm")return;
   else if(x.id==="esc"){escondido=x.checked;refaz("#esc")}
   else if(x.id==="bm"){bm=x.value;refaz("#bm")}});
 tela.addEventListener("input",e=>{const x=e.target;if(MIRA)return;
-  if(x.id==="bib-q"){busca=x.value;$("#bib-l").innerHTML=librosHtml();return}
   if(x.dataset.up){S.ups[x.dataset.up]={...S.ups[x.dataset.up],[x.dataset.k]:x.value};guarda("ups",false);if(x.dataset.k==="t"&&GUIA[x.dataset.up])$(".topo p").textContent=x.value}
   if(x.dataset.e){x.value=x.value.replace(/\n+/g," ");altura(x);muda(listaDe(x),l=>{l.i.find(i=>i.id===x.dataset.e).t=x.value})}
 });

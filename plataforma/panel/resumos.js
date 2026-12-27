@@ -6,8 +6,8 @@ const MIRA=!!CUENTA.mira;
 const resDB="sinapsis-resumos-"+CUENTA.id;
 let R=new Map(),resAberto="",resPronto=false,resNuvem=null,resFotos=null;
 const urlsFoto={};let resBase;
-const bd=()=>resBase||(resBase=new Promise((ok,no)=>{const q=indexedDB.open(resDB,1);q.onupgradeneeded=()=>{q.result.createObjectStore("resumos",{keyPath:"id"});q.result.createObjectStore("fotos",{keyPath:"id"})};q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}));
-const noBd=async(loja,modo,f)=>{if(MIRA)return null;const b=await bd();return new Promise((ok,no)=>{const t=b.transaction(loja,modo),q=f(t.objectStore(loja));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)})};
+const bd=()=>resBase||(resBase=new Promise((ok,no)=>{const q=indexedDB.open(resDB,1);q.onupgradeneeded=()=>{q.result.createObjectStore("resumos",{keyPath:"id"});q.result.createObjectStore("fotos",{keyPath:"id"})};q.onsuccess=()=>{const b=q.result;b.onversionchange=()=>{b.close();resBase=null};ok(b)};q.onerror=()=>no(q.error)}));
+const noBd=async(loja,modo,f)=>{if(MIRA)return null;const b=await conLimite(bd(),5000);return conLimite(new Promise((ok,no)=>{const t=b.transaction(loja,modo),q=f(t.objectStore(loja));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)}),8000)};
 (async()=>{try{for(const r of await noBd("resumos","readonly",l=>l.getAll())||[]){const a=R.get(r.id);if(!a||a.m<r.m)R.set(r.id,r)}}catch(e){console.warn(e)}resPronto=true;if(typeof rota!=="undefined"&&rota==="resumos")redesenha()})();
 const resumosDe=up=>[...R.values()].filter(r=>r.up===up&&!r.x).sort((a,b)=>a.c-b.c);
 const resAviso=t=>{const e=document.getElementById("res-st");if(e)e.textContent=t};
@@ -57,7 +57,12 @@ function marcaFoto(rid,id){ // la foto ya está en la cuenta: queda escrito en e
   if(f){f.dataset.arq=id;return gravaAberto?.()}
   const a=R.get(rid);if(a&&!a.x&&fotosDe(a.h).some(x=>x.id===id&&!x.arq))salvaResumo({...a,h:a.h.replace(`data-foto="${id}"`,`data-foto="${id}" data-arq="${id}"`),m:agora(a)});
 }
-async function borraLocal(){try{(await bd()).close()}catch{}await new Promise(ok=>{const q=indexedDB.deleteDatabase(resDB);q.onsuccess=q.onerror=q.onblocked=ok})}
+async function borraLocal(){ // primero vacía y después borra: si el navegador traba el borrado, igual no queda nada
+  try{await conLimite((async()=>{
+    for(const l of ["resumos","fotos"])await noBd(l,"readwrite",s=>s.clear());
+    (await bd()).close();await new Promise(ok=>{const q=indexedDB.deleteDatabase(resDB);q.onsuccess=q.onerror=q.onblocked=ok});
+  })(),2500)}catch(e){console.warn(e)}
+}
 function ligaResumos(db,id,fotos){
   resFotos=fotos;const col=db.collection("data/users/"+id+"/lists/resumos");
   col.onSnapshot(s=>{

@@ -2,6 +2,11 @@
 const $=(s,e=document)=>e.querySelector(s),esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const h=new Date().getHours(),OI=h>=5&&h<12?"Buen día,":h>=12&&h<20?"Buenas tardes,":"Buenas noches,";
 const sb=supabase.createClient(NUBE_URL,NUBE_CLAVE);
+/* Safari a veces no responde: espera hasta 4 s y borra la sesión de este navegador igual */
+async function cierraSesion(){
+  try{await Promise.race([sb.auth.signOut({scope:"local"}),new Promise(ok=>setTimeout(ok,4000))])}catch{}
+  for(const k of Object.keys(localStorage))if(/^sb-.+-auth-token/.test(k))localStorage.removeItem(k);
+}
 let yo=null,alunos=null,criado=null,ocupado=false; // yo: {id,nombre,role,acceso}; acceso lo dice el servidor
 const campoSenha=(id,rot,auto,regra="")=>`<label class="rot">${rot}${regra?`<span class="regra">${regra}</span>`:""}<span class="senha"><input class="campo" id="${id}" type="password" autocomplete="${auto}" maxlength="72" required><button type="button" data-ver="${id}" aria-label="Mostrar contraseña">Mostrar</button></span></label>`;
 const senhaNova=()=>{const a="abcdefghjkmnpqrstuvwxyz23456789",r=crypto.getRandomValues(new Uint32Array(10));return [...r].map(x=>a[x%a.length]).join("").replace(/^(.{5})/,"$1-")};
@@ -52,7 +57,7 @@ async function abre(){
   const {data:{session}}=await sb.auth.getSession();if(!session){yo=null;return}
   const [{data:acceso,error},{data,error:e2}]=await Promise.all([sb.rpc("mi_acceso"),sb.from("profiles").select("id,nombre,role").eq("id",session.user.id).maybeSingle()]);
   if(error||e2){mostra();return erro(SINRED)}
-  if(acceso!=="ativo"&&acceso!=="clave"){await sb.auth.signOut({scope:"local"});yo=null;location.hash=({pendente:"pendiente",vencido:"vencido"})[acceso]||"bloqueado";return mostra(true)}
+  if(acceso!=="ativo"&&acceso!=="clave"){await cierraSesion();yo=null;location.hash=({pendente:"pendiente",vencido:"vencido"})[acceso]||"bloqueado";return mostra(true)}
   yo={...data,acceso};
   if(acceso==="clave"){location.hash="primeiro";return mostra(true)}
   if(yo.role!=="admin")return location.replace("panel/");
@@ -88,7 +93,7 @@ addEventListener("click",async e=>{const o=e.target.closest("[data-ver]"),b=e.ta
   if(!b||b.disabled)return;const f=b.dataset.f,a=alunos?.[b.dataset.i];
   if(f==="esqueci")$("#dica").textContent="Hablá con el profesor. Te crea una contraseña nueva en el momento.";
   if(f==="fecha"){criado=null;mostra()}
-  if(f==="sai"){await sb.auth.signOut({scope:"local"});yo=null;alunos=criado=null;location.hash="entrar";mostra(true)}
+  if(f==="sai"){await cierraSesion();yo=null;alunos=criado=null;location.hash="entrar";mostra(true)}
   if(["ativa","data","bloqueia","senha"].includes(f)){b.disabled=true;const clave=senhaNova(),i=b.dataset.i,d=$("#v"+i).value,hoy=aDia(Date.now());
     try{
       if((f==="ativa"||f==="data")&&d&&d<hoy)throw"La fecha de vencimiento ya pasó. Elegí una fecha futura o dejala vacía.";

@@ -1,9 +1,13 @@
 "use strict";
 /* Puerta de las páginas privadas. Pregunta al servidor (mi_acceso) si esta sesión tiene acceso ahora:
    nada guardado en el navegador ni escrito en la dirección alcanza para entrar. Los datos, además, los protege RLS. */
+/* espera, pero nunca para siempre: Safari a veces no responde y la página quedaría trabada */
+const conLimite=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error("sin respuesta")),ms))]);
 async function abrePuerta(login){
   const sb=supabase.createClient(NUBE_URL,NUBE_CLAVE),fuera=(h="")=>location.replace(login+h);let saliendo=false;
-  const cierra=async h=>{saliendo=true;try{await sb.auth.signOut({scope:"local"})}catch{}fuera(h)};
+  const cierra=async h=>{saliendo=true;try{await conLimite(sb.auth.signOut({scope:"local"}),4000)}catch{}
+    for(const k of Object.keys(localStorage))if(/^sb-.+-auth-token/.test(k))localStorage.removeItem(k); // aunque el servidor no conteste, acá no queda la sesión
+    fuera(h)};
   const corte=()=>{document.body.hidden=false;document.body.textContent="No pude verificar tu acceso. Revisá internet y recargá la página.";document.body.style.cssText="padding:32px;font:18px/1.5 system-ui,sans-serif";throw Error("sin conexión")};
   const {data:{session},error}=await sb.auth.getSession();
   if(!session){if(error?.name==="AuthRetryableFetchError")corte();fuera();return new Promise(()=>{})}
@@ -20,4 +24,6 @@ async function abrePuerta(login){
   const mira=()=>{if(!saliendo&&!document.hidden)verifica().catch(()=>{})};setInterval(mira,60000);addEventListener("visibilitychange",mira);
   return{sb,yo,cierra};
 }
-const cargaScripts=(...l)=>{for(const s of l){const e=document.createElement("script");e.src=s;e.async=false;document.body.append(e)}};
+/* ?v= es la versión publicada: sin eso el navegador mezcla archivos viejos y nuevos */
+const VERSION=new URL(document.currentScript.src).search;
+const cargaScripts=(...l)=>{for(const s of l){const e=document.createElement("script");e.src=s+VERSION;e.async=false;document.body.append(e)}};

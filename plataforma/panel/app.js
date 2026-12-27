@@ -7,6 +7,7 @@ const mais=(n,d=new Date())=>{const x=new Date(d);x.setDate(x.getDate()+n);retur
 const pl=(n,um,varios)=>n+" "+(n===1?um:varios);
 const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
+const TRATO=CUENTA.trato==="doctora"?"Doctora":"Doctor";
 const LEE_PROFE=!MIRA&&CUENTA.role==="aluno"?" Tu profesor puede leerlos.":"";
 const PASSOS=["Leer la introducción","Responder las preguntas clave","Repasar las flashcards","Hacer las preguntas","Hacer un simulacro de mesa oral"];
 /* checklists guardados antes da tradução: o texto original em português vira espanhol na leitura */
@@ -102,7 +103,7 @@ function inicio(){
   const h=new Date(),t=totais(),r=respondidas().length,pd=pendentes().length,and=UPS.filter(u=>feitos(u.id)&&!completa(u.id)).length;
   const vv=UPS.filter(u=>quantos(u.id)&&!completa(u.id)),prox=vv.find(u=>feitos(u.id))||vv[0],seg=mais(-((h.getDay()+6)%7),h);
   const passo=prox&&lista(prox.id).i.find(x=>!x.f)?.t,sg=seguidos();
-  $("#tela").innerHTML=`<header class="topo"><h1>${MIRA?`Panel de <span>${esc(CUENTA.nombre)}</span>`:`<span id="oi">${saudacao()}</span>, Doctor`}</h1><p>${MIRA?(CUENTA.ultimo_ingreso?"Último ingreso: "+new Date(CUENTA.ultimo_ingreso).toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"})+".":"Todavía no ingresó."):h.toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"})+". "+(pd?`Tenés ${pl(pd,"flashcard","flashcards")} para repasar hoy.`:"Las flashcards de hoy están al día.")}</p>${MIRA?"":`<p class="cuenta">${esc(CUENTA.nombre)}${CUENTA.role==="admin"?`<a href="../#alunos">Mis alumnos</a>`:""}<button type="button" id="salir">Salir</button></p>`}</header>
+  $("#tela").innerHTML=`<header class="topo"><h1>${MIRA?`Panel de <span>${esc(CUENTA.nombre)}</span>`:`<span id="oi">${saudacao()}</span>, ${TRATO}`}</h1><p>${MIRA?(CUENTA.ultimo_ingreso?"Último ingreso: "+new Date(CUENTA.ultimo_ingreso).toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"})+".":"Todavía no ingresó."):h.toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"})+". "+(pd?`Tenés ${pl(pd,"flashcard","flashcards")} para repasar hoy.`:"Las flashcards de hoy están al día.")}</p>${MIRA?"":`<p class="cuenta">${esc(CUENTA.nombre)}${CUENTA.role==="admin"?`<a href="../#alunos">Mis alumnos</a>`:""}<button type="button" id="salir">Salir</button></p>`}</header>
   <div class="g1"><section class="cd" id="cd" aria-label="Cuenta regresiva"></section>
   <section class="cx cal" aria-label="Agenda"><div class="hoje"><b>${h.getDate()}</b><span><strong>${h.toLocaleDateString("es-AR",{month:"long"})}</strong>${h.getFullYear()}</span></div>
    <div class="sem">${[0,1,2,3,4,5,6].map(i=>{const d=mais(i,seg),k=dia(d);return`<div class="${k===dia()?"ho":""} ${S.dias[k]?"fez":""}" ${S.dias[k]?'title="Día con estudio"':""}>${"LMMJVSD"[i]}<b>${d.getDate()}</b><i></i></div>`}).join("")}</div>
@@ -129,7 +130,7 @@ function tique(){
   const s=Math.floor((new Date(alvo().data)-Date.now())/1e3),p=n=>String(n).padStart(2,"0"),x=Math.max(0,s);
   const D=x/86400|0;
   if(s>0){b.textContent=D;$("#cd-t").textContent=D===1?"día":"días"}
-  else{b.textContent="";$("#cd-t").textContent=dia(new Date(alvo().data))===dia()?"Llegó la hora, Doctor":"Esa fecha ya pasó"}
+  else{b.textContent="";$("#cd-t").textContent=dia(new Date(alvo().data))===dia()?"Llegó la hora, "+TRATO:"Esa fecha ya pasó"}
   $("#cd-h").textContent=p(x/3600%24|0);$("#cd-m").textContent=p(x/60%60|0);$("#cd-s").textContent=p(x%60);
   const o=$("#oi");if(o&&o.textContent!==saudacao())o.textContent=saudacao();
   const n=$("#neu");if(n&&s>0){n.classList.remove("on");void n.getBoundingClientRect();n.classList.add("on")}

@@ -8,7 +8,7 @@
   const bien=({data,error})=>{if(error)throw error;return data};
   if(pide_&&pide_!==yo.id){
     if(yo.role!=="admin"||!/^[0-9a-f-]{36}$/i.test(pide_)){location.replace("./");return}
-    try{quien=bien(await sb.from("profiles").select("id,usuario,nombre,role,ultimo_ingreso").eq("id",pide_).eq("role","aluno").single())}
+    try{quien=bien(await sb.from("profiles").select("id,usuario,nombre,role,trato,ultimo_ingreso").eq("id",pide_).eq("role","aluno").single())}
     catch{document.body.hidden=false;document.querySelector("#tela").innerHTML='<div class="cx"><h2>No pude abrir el panel de este alumno</h2><p class="vazio">Recargá la página o elegilo de nuevo en la lista.</p><a class="btn" href="../#alunos">Volver a mis alumnos</a></div>';return}
   }
   const id=quien.id,mira=quien!==yo,soloLee=()=>{if(mira)throw Error("solo lectura")};

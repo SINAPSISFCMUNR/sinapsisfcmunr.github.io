@@ -174,7 +174,8 @@ function unidade(u){
 let escondido=false;
 function jogo(){
   $("#tela").innerHTML=topo("Anatomía para divertirse","Girá la pieza en 3D y escribí el nombre de la estructura resaltada. Cada lección se abre en otra pestaña.")+
-  `<label class="chave"><input type="checkbox" id="esc" ${escondido?"checked":""}>Abrir con el nombre oculto</label>
+  `<section class="cz"><img src="atlas/corazon.webp" alt="" width="608" height="980"><div><h2>El corazón por dentro</h2><p>Girá el corazón, desarmalo pieza por pieza y mirá las válvulas a través de las paredes. Después escribí el nombre de la parte iluminada.</p><nav><a class="btn" href="../corazon/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Explorar el corazón</a><a class="btn vz" href="../corazon/#practicar" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Practicar los nombres</a></nav></div></section>
+  <label class="chave"><input type="checkbox" id="esc" ${escondido?"checked":""}>Abrir con el nombre oculto</label>
   <div class="at">${LICOES.map(l=>`<a href="${ATLAS}#${l.id}${escondido?"-escondido":""}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><img src="atlas/${l.id}.webp" alt="" width="500" height="400" loading="lazy"><div><b>${esc(l.n)}</b><small>${l.c} estructuras</small></div></a>`).join("")}</div>
   <p class="cred">Modelos 3D: BodyParts3D, © The Database Center for Life Science, CC BY-SA 2.1 Japan y CC BY 4.0.</p>`;
 }

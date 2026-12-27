@@ -1,0 +1,5 @@
+corazon.json: BodyParts3D 4.0, (c) The Database Center for Life Science, CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+Vía Human Atlas (MIT, (c) 2026 Ashe Magalhaes). Adaptado: selección, recorte de los grandes vasos, suavizado
+y división de la pared ventricular en ventrículo derecho, ventrículo izquierdo y tabique.
+Se arma con herramientas-corazon/prepara.py. Mantener este crédito.

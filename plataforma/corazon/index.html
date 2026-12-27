@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://fyscpcpsakoxlpyievzm.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>SINAPSIS · El corazón</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B3D2E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="estilo.css?v=1798387621">
+</head><body hidden>
+<header>
+  <h1>El corazón</h1>
+  <div class="seg" id="modo" role="group" aria-label="Modo"><button data-modo="explorar" aria-pressed="true">Explorar</button><button data-modo="practicar" aria-pressed="false">Practicar</button></div>
+  <div class="seg fino" id="nivel" role="group" aria-label="Nivel"><button data-nivel="esencial" aria-pressed="true">Esencial</button><button data-nivel="completo" aria-pressed="false">Completo</button></div>
+  <button class="ico" id="son" aria-pressed="true" aria-label="Sonido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
+  <button class="ico" id="inf" aria-label="Información y créditos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.01"/></svg></button>
+</header>
+<main id="escena"><svg id="lineas" aria-hidden="true"></svg><div id="nombres"></div><p id="carga" role="status">Cargando el corazón</p>
+  <div id="corte" hidden><label for="rcorte">Profundidad del corte</label><input type="range" id="rcorte" min="0" max="100" value="45"></div>
+</main>
+<nav id="herr" aria-label="Herramientas">
+  <button id="b-desarmar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9 4 4m0 4V4h4M15 9l5-5m-4 0h4v4M9 15l-5 5m0-4v4h4M15 15l5 5m-4 0h4v-4"/></svg><span>Desarmar</span></button>
+  <button id="b-dentro" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>Por dentro</span></button>
+  <button id="b-corte" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M8 6.500C5 7.500 4 10 4 12s1 4.500 4 5.500M16 6.500c3 1 4 3.500 4 5.500s-1 4.500-4 5.500" /></svg><span>Corte</span></button>
+  <button id="b-nombres" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.500V5h7.500L20 13.500 13 20.500zM8 9v.01"/></svg><span>Nombres</span></button>
+  <button id="b-girar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3.500V8h-4.500"/></svg><span>Girar</span></button>
+  <button id="b-inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11 8-7 8 7M6.500 9.500V20h11V9.500"/></svg><span>Reiniciar</span></button>
+</nav>
+<aside id="lado" aria-label="Estructuras">
+  <section id="ficha" hidden aria-live="polite"></section>
+  <div class="busca"><label class="so" for="q">Buscar estructura</label><input id="q" type="search" placeholder="Buscar estructura" autocomplete="off" spellcheck="false"></div>
+  <div id="lista"></div>
+</aside>
+<button id="abre" aria-expanded="false" aria-controls="lado">Lista de estructuras</button>
+<section id="juego" hidden>
+  <div id="barra"><i></i></div>
+  <div id="marca"><span id="m-paso"></span><span id="m-racha"></span><span id="m-tiempo"></span></div>
+  <p id="pregunta"></p><p id="palabra"></p><p id="dato"></p><div id="acc"></div><div id="tecl"></div>
+</section>
+<p id="aviso" class="so" aria-live="polite"></p>
+<dialog id="dinf"><h2>El corazón en 3D</h2>
+<ul><li>Arrastrá para girar. Usá la rueda o pellizcá para acercar.</li><li>Tocá una parte para ver su nombre y para qué sirve.</li><li><b>Desarmar</b> separa todas las piezas y <b>Por dentro</b> vuelve transparentes las paredes.</li><li>En <b>Practicar</b>, escribí el nombre de la parte iluminada. Las tildes no cuentan.</li></ul>
+<p class="cred">Modelo 3D: BodyParts3D, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>, vía Human Atlas. Adaptado: se recortaron los grandes vasos y se dividió la pared ventricular. Los colores son una convención de estudio. El modelo no incluye el músculo papilar posteromedial.</p>
+<button class="lleno" id="cinf">Cerrar</button></dialog>
+<script src="../supabase.min.js?v=1798387621"></script><script src="../config.js?v=1"></script><script src="../puerta.js?v=1"></script><script src="entra.js?v=1"></script>
+</body></html>

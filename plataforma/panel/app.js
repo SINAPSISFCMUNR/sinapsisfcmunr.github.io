@@ -13,7 +13,6 @@ const PASSOS=["Leer la introducción","Responder las preguntas clave","Repasar l
 /* checklists guardados antes da tradução: o texto original em português vira espanhol na leitura */
 const ANTES={"Ler a introdução":PASSOS[0],"Responder às perguntas-chave":PASSOS[1],"Revisar os flashcards":PASSOS[2],"Fazer as questões":PASSOS[3],"Fazer um simulado de mesa oral":PASSOS[4]};
 const ATLAS="../juego/";
-const EXEMPLO={nome:"Próxima mesa",data:"2027-03-01T08:00"}; // só até a pessoa escolher a data dela
 const DIAS_REV=[0,1,3,7,14,30];
 const abertas=AREAS.filter(a=>a.u),UPS=abertas.flatMap(a=>Array.from({length:a.u},(_,i)=>({id:a.id+"-"+(i+1),a,n:i+1})));
 
@@ -115,20 +114,28 @@ function inicio(){
   <section class="cx prox"><h2>${prox&&feitos(prox.id)?MIRA?"Dónde quedó":"Seguí donde lo dejaste":"Próxima unidad"}</h2>${prox?`<div class="up">${prox.a.n} · UP ${prox.n}</div><p>${tituloUp(prox.id)?esc(tituloUp(prox.id))+". ":""}A continuación: ${esc(passo)}.</p><a class="btn" href="#unidades/${prox.id}">Abrir unidad</a>`:`<p>${MIRA?"Completó":"Completaste"} todas las unidades.</p>`}</section></div>${LEE_PROFE?`<p class="fonte">Tu profesor puede ver tu progreso, tus notas y tus resúmenes.</p>`:""}`;
   contagem();
 }
-const alvo=()=>S.cfg.data?S.cfg:EXEMPLO;
+/* manda la mesa oficial elegida; si no, la fecha propia; si no, la próxima del calendario oficial */
+const alvo=()=>{
+  const e=mesaElegida(),m=e||(S.cfg.data&&!S.cfg.mesa?null:mesasDesde().find(x=>abertas.some(a=>a.id===x.a))||mesasDesde()[0]);
+  return m?{m,mia:!!e,nome:"Mesa de "+AREA_MESA[m.a][1],data:m.e+"T00:00"}:{nome:S.cfg.nome||"Próxima mesa",data:S.cfg.data}};
+let diaCd="";
 function contagem(){
-  const c=alvo(),d=new Date(c.data),cd=$("#cd"),quando=d.toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+", a las "+d.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"});
-  cd.innerHTML=NEURONIO+`<div class="nome">${esc(!c.nome||c.nome==="Próxima mesa"?"Próxima mesa":c.nome)}</div><div class="dias"><b id="cd-d"></b><span id="cd-t"></span></div>
-  <div class="base"><p class="quando">${S.cfg.data?"":"Fecha de ejemplo: "}${quando}</p><div class="hms" role="timer"><div><b id="cd-h"></b><span>horas</span></div><div><b id="cd-m"></b><span>minutos</span></div><div><b id="cd-s"></b><span>segundos</span></div></div></div>
-  ${editando?`<form id="fcd"><label class="rot">Nombre del examen<input class="campo" id="fn" maxlength="60" value="${esc(S.cfg.nome||"")}" placeholder="Mesa de Nutrición"></label><label class="rot">Día<input class="campo" id="fd" type="date" required value="${esc(S.cfg.data?.slice(0,10))}"></label><label class="rot">Hora<input class="campo" id="fh" type="time" required value="${esc((S.cfg.data||EXEMPLO.data).slice(11,16))}"></label><div class="linha"><button class="btn">Guardar fecha</button><button class="btn vz" type="button" data-f="cd-cancela">Cancelar</button></div></form>`:`<button class="mudar" type="button" data-f="cd-edita">${S.cfg.data?"Cambiar la fecha":"Poner la fecha de mi mesa"}</button>`}`;
+  diaCd=dia();
+  const c=alvo(),d=new Date(c.data),cd=$("#cd"),quando=!c.data?"Todavía no hay una fecha cargada.":d.toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+(c.m?".":", a las "+d.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"}));
+  const ni=c.m?enDias(c.m.i):-1,su=(S.cfg.mesa?S.cfg.propia:S.cfg)||{};
+  cd.innerHTML=NEURONIO+`<div class="nome">${esc(c.nome)}</div><div class="dias"><b id="cd-d"></b><span id="cd-t"></span></div>
+  <div class="base"><p class="quando">${c.m&&!c.mia?"Próxima mesa oficial: ":""}${quando}</p>${c.data?`<div class="hms" role="timer"><div><b id="cd-h"></b><span>horas</span></div><div><b id="cd-m"></b><span>minutos</span></div><div><b id="cd-s"></b><span>segundos</span></div></div>`:""}</div>
+  ${c.m?`<p class="insc${ni>=0&&ni<=7?" ya":""}">${avisoInscripcion(c.m)}</p>`:""}
+  ${editando?`<form id="fcd"><label class="rot">Nombre del examen<input class="campo" id="fn" maxlength="60" value="${esc(su.nome||"")}" placeholder="Mesa de Nutrición"></label><label class="rot">Día<input class="campo" id="fd" type="date" required value="${esc(su.data?.slice(0,10))}"></label><label class="rot">Hora<input class="campo" id="fh" type="time" required value="${esc((su.data||"T08:00").split("T")[1])}"></label><div class="linha"><button class="btn">Guardar fecha</button><button class="btn vz" type="button" data-f="cd-cancela">Cancelar</button></div></form>`:`<div class="acc"><a class="mudar" href="#calendario">${c.mia?"Cambiar de mesa":"Elegir mi mesa"}</a><button class="mudar" type="button" data-f="cd-edita">Poner otra fecha</button></div>`}`;
   tique();
 }
 function tique(){
-  const b=$("#cd-d");if(!b)return;
-  const s=Math.floor((new Date(alvo().data)-Date.now())/1e3),p=n=>String(n).padStart(2,"0"),x=Math.max(0,s);
+  const b=$("#cd-d");if(!b)return;if(diaCd!==dia()&&!editando)return contagem();
+  const c=alvo();if(!c.data){b.textContent="";$("#cd-t").textContent="Sin fecha";return}
+  const s=Math.floor((new Date(c.data)-Date.now())/1e3),p=n=>String(n).padStart(2,"0"),x=Math.max(0,s);
   const D=x/86400|0;
   if(s>0){b.textContent=D;$("#cd-t").textContent=D===1?"día":"días"}
-  else{b.textContent="";$("#cd-t").textContent=dia(new Date(alvo().data))===dia()?"Llegó la hora, "+TRATO:"Esa fecha ya pasó"}
+  else{b.textContent="";$("#cd-t").textContent=dia(new Date(c.data))===dia()?c.m?"Es hoy, "+TRATO:"Llegó la hora, "+TRATO:"Esa fecha ya pasó"}
   $("#cd-h").textContent=p(x/3600%24|0);$("#cd-m").textContent=p(x/60%60|0);$("#cd-s").textContent=p(x%60);
   const o=$("#oi");if(o&&o.textContent!==saudacao())o.textContent=saudacao();
   const n=$("#neu");if(n&&s>0){n.classList.remove("on");void n.getBoundingClientRect();n.classList.add("on")}
@@ -224,7 +231,7 @@ function perguntas(){
 }
 
 /* ---------- navegação e ações ---------- */
-const TELAS={inicio,unidades,jogo,auscultacion:()=>window.pantallaAusculta?.(),ecg:()=>window.pantallaEcg?.(),semiotecnia:()=>window.pantallaSemio?.(),diccionario:()=>window.pantallaDic?.(),atlas,flashcards:MZ.pantalla,perguntas,resumos};let rota="";
+const TELAS={inicio,calendario:()=>window.pantallaCalendario?.(),unidades,jogo,auscultacion:()=>window.pantallaAusculta?.(),ecg:()=>window.pantallaEcg?.(),semiotecnia:()=>window.pantallaSemio?.(),diccionario:()=>window.pantallaDic?.(),atlas,flashcards:MZ.pantalla,perguntas,resumos};let rota="";
 /* Ciclo clínico: una sola entrada en el menú; abre la última de sus pestañas que se usó */
 const CLINICO=["ecg","auscultacion","semiotecnia"];let clinico=CLINICO[0];
 function mostra(nova=true){
@@ -242,7 +249,7 @@ function refaz(sel){mostra(false);const e=sel&&$(sel);if(e&&!e.disabled)e.focus(
 addEventListener("hashchange",()=>mostra());
 const ACOES={...ACOES_R,...MZ.acciones,...IMPORTA.acciones,
   "cd-edita"(){editando=true;contagem();$("#fn").focus()},
-  "cd-cancela"(){editando=false;contagem();$(".mudar").focus()},
+  "cd-cancela"(){editando=false;contagem();$("button.mudar").focus()},
   area(v){area=v;refaz(`[data-f=area][data-v=${v}]`)},
   rec(v){S.cfg={...S.cfg,rec:{...S.cfg.rec,[v]:!rec(v)}};guarda("cfg",false);refaz(`[data-f=rec][data-v="${v}"]`)},
   mais(v,e){novoItem(v,null,e.dataset.g)},
@@ -271,7 +278,7 @@ tela.addEventListener("keydown",e=>{const x=e.target;if(MIRA||e.isComposing)retu
   if(x.dataset.e&&e.key==="Enter"){e.preventDefault();novoItem(listaDe(x),x.dataset.e)}
   else if(x.dataset.e&&e.key==="Backspace"&&!x.value){e.preventDefault();const id=listaDe(x),i=lista(id).i,k=i.findIndex(z=>z.id===x.dataset.e),ant=i[k-1]?.id;muda(id,l=>{l.i.splice(k,1)});refaz(ant?`[data-e="${ant}"]`:"[data-f=mais]")}});
 tela.addEventListener("submit",e=>{e.preventDefault();if(MIRA)return;const v=s=>$(s).value.trim();
-  if(e.target.id==="fcd"){S.cfg={...S.cfg,nome:v("#fn")||"Próxima mesa",data:v("#fd")+"T"+v("#fh")};guarda("cfg",false);editando=false;contagem();$(".mudar").focus()}});
+  if(e.target.id==="fcd"){S.cfg={...S.cfg,nome:v("#fn")||"Próxima mesa",data:v("#fd")+"T"+v("#fh")};for(const k of ["mesa","area","propia"])delete S.cfg[k];guarda("cfg",false);editando=false;contagem();$("button.mudar").focus()}});
 /* salir: primero termina de guardar; después borra la copia de este navegador, por si la computadora es compartida */
 const falta=()=>sujos.size||Object.values(emVoo).some(Boolean)||resSujos.size||resVoo.size;
 addEventListener("beforeunload",e=>{gravaAberto?.();if(falta()){envia();enviaResumos();e.preventDefault()}});

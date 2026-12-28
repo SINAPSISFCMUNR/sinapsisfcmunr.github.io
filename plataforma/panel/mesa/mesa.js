@@ -102,7 +102,7 @@ function gira(m){
 window.pantallaMesa=sub=>{
   pintado=firma();if(!lista_)lee();
   const m=sub&&lista_?.find(x=>x.id===sub);if(m)return detalle(m);
-  if(sub&&lista_)history.replaceState(null,"","#mesa");portada();
+  if(sub&&lista_)history.replaceState(history.state,"","#mesa");portada();
 };
 setInterval(()=>{if(!document.hidden)tic()},250);
 setInterval(()=>{if(rota==="mesa"&&!document.hidden)lee()},5000);

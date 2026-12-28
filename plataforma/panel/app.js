@@ -236,7 +236,8 @@ const TELAS={inicio,calendario:()=>window.pantallaCalendario?.(),unidades,jogo,a
 const CLINICO=["ecg","auscultacion","semiotecnia"];let clinico=CLINICO[0];
 function mostra(nova=true){
   if(MIRA&&lidos.size<Object.keys(VAZIO).length){$("#tela").innerHTML=`<div class="cx"><h2>Abriendo el panel de ${esc(CUENTA.nombre)}</h2><p class="vazio">Si tarda, revisá internet.</p></div>`;return}
-  if(location.hash==="#clinico")history.replaceState(null,"","#"+clinico);
+  if(location.hash==="#clinico")history.replaceState(history.state,"","#"+clinico);
+  marcaPaso();
   const [r,sub]=location.hash.slice(1).split("/"),t=TELAS[r]?r:"inicio";if(t!=="resumos"||!sub)document.body.classList.remove("cheia");
   if(nova){abiertos.clear();fechaAviso();gravaAberto?.();gravaAberto=null;editando=false;zera=false;MZ.limpia()}
   const enClinico=CLINICO.includes(t);if(enClinico)clinico=t;document.body.classList.toggle("en-clinico",enClinico);
@@ -244,6 +245,13 @@ function mostra(nova=true){
   if(nova&&rota){scrollTo(0,0);(t==="atlas"?$("#marco"):$("#tela")).focus({preventScroll:true})}rota=t;
   if(MIRA)$$("#tela input,#tela textarea").forEach(e=>{if(e.type==="checkbox")e.disabled=true;else e.readOnly=true});
 }
+/* Volver: cada pantalla visitada lleva su número en el historial; en la primera no hay adónde volver dentro del panel */
+let paso=-1;const AFUERA=MIRA||CUENTA.role==="admin"; // el profesor, desde la primera, vuelve a sus alumnos
+function marcaPaso(){
+  const n=history.state?.n;if(Number.isInteger(n))paso=n;else{paso++;history.replaceState({n:paso},"")}
+  $("#atras").disabled=!paso&&!AFUERA&&/^(#inicio)?$/.test(location.hash);
+}
+$("#atras").addEventListener("click",()=>{if(paso>0)history.back();else if(AFUERA)location.href="../#alunos";else location.hash="#inicio"});
 /* refaz a tela sem perder o foco do teclado */
 function refaz(sel){mostra(false);const e=sel&&$(sel);if(e&&!e.disabled)e.focus({preventScroll:true})}
 addEventListener("hashchange",()=>mostra());

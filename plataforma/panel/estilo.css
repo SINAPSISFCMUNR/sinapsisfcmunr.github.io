@@ -317,3 +317,8 @@ figure:hover .alca,figure.sel .alca{opacity:1}.falta .alca{display:none}.alca.ne
 @media(max-width:820px){.en-clinico .sub{gap:4px;margin:10px 12px 0;padding:5px;border-radius:18px}.sub .aba{flex:1 1 auto;flex-direction:row;gap:7px;min-height:44px;padding:6px 10px;border-radius:13px;font-size:14.5px;letter-spacing:0}.sub .aba em{display:inline}}
 @media(max-width:560px){.sub .aba svg{display:none}}
 @media(max-width:1080px){.sub .aba{flex:1 1 auto;padding-inline:10px;gap:8px}.sub .aba i{display:none}.sub .aba em{display:inline}}
+
+/* Volver, siempre en el mismo lugar: arriba del menú; en el celular, fijo a la izquierda de la barra */
+.atras{flex:none;margin:-6px 0 8px;border:1px solid var(--ln);background:none;font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}
+.atras:disabled{opacity:.4;cursor:default;background:none}
+@media(max-width:820px){.lado .atras{position:sticky;left:-5px;z-index:1;flex:0 0 60px;margin:0;border:0;border-radius:0;background:#0a3529;text-align:center}.lado .atras:disabled{display:none}}

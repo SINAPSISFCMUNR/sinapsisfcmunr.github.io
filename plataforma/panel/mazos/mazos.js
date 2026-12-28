@@ -178,7 +178,7 @@ const acciones={
   "z-elimina"(v){
     const m=arma().ms.get(v);if(!m)return;const vuelve=foto(),p=m.p,aca=donde()[0]===v;
     borraTarjetas(todas(m).map(c=>c.id));for(const x of rama(m))cambia(x.id,{x:1});
-    E.panel="";E.borra=false;if(aca){history.replaceState(null,"","#flashcards"+(p?"/"+p:""))}
+    E.panel="";E.borra=false;if(aca){history.replaceState(history.state,"","#flashcards"+(p?"/"+p:""))}
     foco("[data-f=z-crea]");avisoCom("Mazo eliminado.",vuelve)},
   "z-recupera"(){
     const cs={};for(const[k,c]of Object.entries(S.cartas)){const{x,...o}=c;if(Object.keys(o).length)cs[k]=o}
@@ -196,7 +196,7 @@ const acciones={
   "z-mas"(v){const m=arma().ms.get(v);cambia(v,{ex:{d:dia(),n:m.ex+10+Math.max(0,todas(m).filter(c=>S.rev[c.id]?.n===dia()).length-m.o-m.ex)}});foco(".carta")},
   "z-vuelve"(){location.hash=/^#flashcards/.test(E.desde||"")&&E.desde!==E.aqui?E.desde:"#flashcards/explorar"},
   "z-original"(v){const{q,a,...o}=S.cartas[v]||{};S.cartas={...S.cartas,[v]:o};guarda("cartas",false);E.borr=null;foco("#nq")},
-  "z-tira"(v){const vuelve=foto();borraTarjetas([v]);E.borr=null;history.replaceState(null,"","#flashcards/explorar");foco("#z-busca");avisoCom("Tarjeta eliminada.",vuelve)},
+  "z-tira"(v){const vuelve=foto();borraTarjetas([v]);E.borr=null;history.replaceState(history.state,"","#flashcards/explorar");foco("#z-busca");avisoCom("Tarjeta eliminada.",vuelve)},
   "z-tiravarias"(){const vuelve=foto(),n=E.sel.size;borraTarjetas(E.sel);E.sel.clear();relista();avisoCom(n===1?"Tarjeta eliminada.":n+" tarjetas eliminadas.",vuelve)},
   "z-vermas"(){E.ver+=PAG;relista()}
 };

@@ -251,11 +251,15 @@ function perguntas(){
 
 /* ---------- navegação e ações ---------- */
 const TELAS={inicio,unidades,jogo,auscultacion:()=>window.pantallaAusculta?.(),ecg:()=>window.pantallaEcg?.(),semiotecnia:()=>window.pantallaSemio?.(),diccionario:()=>window.pantallaDic?.(),atlas,flashcards,perguntas,resumos};let rota="";
+/* Ciclo clínico: una sola entrada en el menú; abre la última de sus pestañas que se usó */
+const CLINICO=["ecg","auscultacion","semiotecnia"];let clinico=CLINICO[0];
 function mostra(nova=true){
   if(MIRA&&lidos.size<Object.keys(VAZIO).length){$("#tela").innerHTML=`<div class="cx"><h2>Abriendo el panel de ${esc(CUENTA.nombre)}</h2><p class="vazio">Si tarda, revisá internet.</p></div>`;return}
+  if(location.hash==="#clinico")history.replaceState(null,"","#"+clinico);
   const [r,sub]=location.hash.slice(1).split("/"),t=TELAS[r]?r:"inicio";if(t!=="resumos"||!sub)document.body.classList.remove("cheia");
   if(nova){fechaAviso();gravaAberto?.();gravaAberto=null;editando=false;zera=false;vira=false;livre=null;abreNovo=false}
-  document.body.classList.toggle("en-atlas",t==="atlas");TELAS[t](sub);$$(".aba").forEach(a=>a.getAttribute("href")==="#"+t?(a.setAttribute("aria-current","page"),nova&&a.parentElement.scrollWidth>a.parentElement.clientWidth&&(a.parentElement.scrollLeft=a.offsetLeft-a.parentElement.clientWidth/2+30)):a.removeAttribute("aria-current"));
+  const enClinico=CLINICO.includes(t);if(enClinico)clinico=t;document.body.classList.toggle("en-clinico",enClinico);
+  document.body.classList.toggle("en-atlas",t==="atlas");TELAS[t](sub);$$(".aba").forEach(a=>a.getAttribute("href")==="#"+t||enClinico&&a.getAttribute("href")==="#clinico"?(a.setAttribute("aria-current",a.getAttribute("href")==="#"+t?"page":"true"),nova&&a.parentElement.scrollWidth>a.parentElement.clientWidth&&(a.parentElement.scrollLeft=a.offsetLeft-a.parentElement.clientWidth/2+30)):a.removeAttribute("aria-current"));
   if(nova&&rota){scrollTo(0,0);(t==="atlas"?$("#marco"):$("#tela")).focus({preventScroll:true})}rota=t;
   if(MIRA)$$("#tela input,#tela textarea").forEach(e=>{if(e.type==="checkbox")e.disabled=true;else e.readOnly=true});
 }

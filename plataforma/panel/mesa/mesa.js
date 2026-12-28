@@ -4,11 +4,11 @@
    Los dos abren la misma mesa (#mesa/ID), cada uno en su pantalla. ORAL (nube.js) habla con la tabla `mesas`. */
 (()=>{
 const PROFE=!MIRA&&CUENTA.role==="admin",$t=$("#tela");
-const PREP=[0,5,10],EXPO=[10,15,20];
+const PREP=[0,5,10],EXPO=[15,20,30,45];
 let practica=false,entradas=new Set(); // mesas en las que ya entró: volver atrás no lo mete de nuevo
 let lista_=null,alumnos=[],desfase=0,mal="",pintado="",confirma="",girando="",aviso_="",ocupado=false,leyendo=false,errores=0;
 const borrador={}; // evaluación sin guardar: {id:{temas,nota,devolucion}}
-const F={area:UPS.find(u=>GUIA[u.id])?.a.id||abertas[0]?.id,fuera:new Set(),cuantas:1,prep:5,expo:15,alumno:""};
+const F={area:UPS.find(u=>GUIA[u.id])?.a.id||abertas[0]?.id,fuera:new Set(),prep:5,expo:30,alumno:""};
 
 /* ---- datos ---- */
 const ahora=()=>Date.now()+desfase,ms=t=>new Date(t).getTime();
@@ -51,10 +51,9 @@ function formulario(){
   ${PROFE?`<label class="rot">Alumno<select class="campo" id="ms-al"><option value="">Elegí quién rinde</option>${alumnos.map(a=>`<option value="${esc(a.id)}" ${F.alumno===a.id?"selected":""}>${esc(a.nombre)}</option>`).join("")}<option value="${esc(CUENTA.id)}" ${F.alumno===CUENTA.id?"selected":""}>Yo, para probar</option></select></label>`:""}
   ${grupo("Área",abertas.map(a=>`<button type="button" class="ficha" data-ms="area" data-v="${a.id}" aria-pressed="${a.id===F.area}">${esc(a.n)}</button>`).join(""))}
   ${grupo("Unidades que entran en el sorteo",us.map(u=>`<button type="button" class="ficha ms-n" data-ms="up" data-v="${u.id}" aria-pressed="${!F.fuera.has(u.id)}" aria-label="UP ${u.n}">${u.n}</button>`).join(""))}
-  ${grupo("Cuántas se sortean",ops("cuantas",[1,2],v=>v===1?"Una UP":"Dos UP"))}
   ${grupo("Para preparar",ops("prep",PREP,v=>v?v+" min":"Sin preparación"))}
   ${grupo("Para exponer",ops("expo",EXPO,v=>v+" min"))}
-  <p class="erro ms-e" role="alert">${esc(aviso_)}</p><button class="btn ms-sortea" ${van<F.cuantas||ocupado?"disabled":""}>${van<F.cuantas?`Elegí al menos ${F.cuantas===1?"una unidad":"dos unidades"}`:PROFE?"Sortear":"Sortear para practicar"}</button>${PROFE?"":`<button type="button" class="btn vz" data-ms="cierra">Cerrar</button>`}</form>`;
+  <p class="erro ms-e" role="alert">${esc(aviso_)}</p><button class="btn ms-sortea" ${!van||ocupado?"disabled":""}>${!van?"Elegí al menos una unidad":PROFE?"Sortear":"Sortear para practicar"}</button>${PROFE?"":`<button type="button" class="btn vz" data-ms="cierra">Cerrar</button>`}</form>`;
 }
 const CHAPA={prepara:"Preparando",expone:"Exponiendo",terminada:"Sin evaluar",evaluada:"Evaluada",cancelada:"Cancelada"};
 const fila=m=>{const f=fase(m);return`<a class="ms-fila" href="#mesa/${m.id}"><span class="ms-nota ${m.nota?"":"va"}">${m.nota||"–"}</span><span><b>${PROFE?esc(quien(m))+", ":""}${esc(nombreArea(m.area))} ${upsTxt(m)}</b><small>${fecha(m.creada)}${m.solo?", práctica sin profesor":""}</small></span><span class="ms-ch ${f}">${m.solo&&f==="terminada"?"Terminada":CHAPA[f]}</span></a>`};
@@ -137,7 +136,7 @@ $t.addEventListener("click",e=>{
   if(k==="abre"||k==="cierra"){practica=k==="abre";otra(practica?"[data-ms=area]":"[data-ms=abre]")}
   else if(k==="area"){F.area=v;otra()}
   else if(k==="up"){F.fuera.has(v)?F.fuera.delete(v):F.fuera.add(v);otra()}
-  else if(k==="cuantas"||k==="prep"||k==="expo"){F[k]=+v;otra()}
+  else if(k==="prep"||k==="expo"){F[k]=+v;otra()}
   else if(!m||k!=="tema"&&k!=="nota"&&!maneja(m))return;
   else if(k==="empieza")cambia(m,{empezo:new Date().toISOString()});
   else if(k==="termina"||k==="cancela"){if(confirma===k)cambia(m,{termino:new Date().toISOString()});else{confirma=k;otra(`[data-ms=${k}]`);setTimeout(()=>{if(confirma===k){confirma="";const x=$(`[data-ms=${k}]`);if(x)x.textContent=k==="termina"?"Terminar":"Cancelar mesa"}},5000)}}
@@ -152,7 +151,7 @@ $t.addEventListener("submit",async e=>{
   if(id==="ms-f"){
     if(PROFE&&!F.alumno){$(".ms-e").textContent="Elegí quién rinde.";return $("#ms-al").focus()}
     const opciones=UPS.filter(u=>u.a.id===F.area&&!F.fuera.has(u.id)).map(u=>u.n);ocupado=true;b.disabled=true;aviso_="";
-    try{const m=await ORAL.crea({alumno:PROFE?F.alumno:CUENTA.id,area:F.area,opciones,cuantas:F.cuantas,prep:F.prep,expo:F.expo,solo:!PROFE});
+    try{const m=await ORAL.crea({alumno:PROFE?F.alumno:CUENTA.id,area:F.area,opciones,prep:F.prep,expo:F.expo,solo:!PROFE});
       pone(m);girando=m.id;ocupado=false;location.hash="mesa/"+m.id}
     catch(x){ocupado=false;aviso_=texto(x);if(x?.code==="23505")await lee();mostra(false)}
   }else if(id==="ms-e"){

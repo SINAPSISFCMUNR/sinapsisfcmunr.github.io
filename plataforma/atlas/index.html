@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://fyscpcpsakoxlpyievzm.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>SINAPSIS · Atlas de anatomía</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B3D2E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="estilo.css?v=1798432174">
+</head><body hidden>
+<aside id="lado" aria-label="Explorar el atlas">
+  <div class="cab"><h1>Atlas de anatomía</h1><a class="ico" id="entero" href="./" target="_blank" rel="noopener" aria-label="Abrir en pantalla completa" title="Abrir en pantalla completa" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></a><button class="ico" id="inf" aria-label="Ayuda y créditos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.01"/></svg></button><button class="ico solo-cel" id="cierra-lado" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="busca"><label class="so" for="q">Buscar una estructura</label><input id="q" type="search" placeholder="Buscar una estructura" autocomplete="off" spellcheck="false" enterkeyhint="search"></div>
+  <div class="seg" id="pest" role="tablist" aria-label="Forma de explorar"><button role="tab" id="t-laminas" aria-controls="lista" aria-selected="true">Láminas</button><button role="tab" id="t-sistemas" aria-controls="lista" aria-selected="false" tabindex="-1">Sistemas</button><button role="tab" id="t-regiones" aria-controls="lista" aria-selected="false" tabindex="-1">Regiones</button></div>
+  <div id="lista" role="tabpanel" aria-labelledby="t-laminas"></div>
+</aside>
+<main id="escena">
+  <div id="vista3d"></div>
+  <svg id="lineas" aria-hidden="true"></svg><div id="nombres"></div>
+  <p id="titulo" aria-live="polite"></p>
+  <div id="vistas" role="group" aria-label="Vista"><button data-v="frente">Frente</button><button data-v="costas">Dorso</button><button data-v="ladod">Derecha</button><button data-v="ladoi">Izquierda</button><button data-v="arriba">Arriba</button><button data-v="abajo">Abajo</button></div>
+  <section id="ficha" hidden aria-label="Estructura elegida"></section>
+  <div id="carga" role="status"><span></span><i><b></b></i></div>
+  <div id="separar" hidden><label for="rsep">Separar las piezas</label><input type="range" id="rsep" min="0" max="100" value="0"></div>
+  <nav id="herr" aria-label="Herramientas">
+    <button id="b-lado" class="solo-cel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Explorar</span></button>
+    <button id="b-nombres" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.500V5h7.500L20 13.500 13 20.500zM8 9v.01"/></svg><span>Nombres</span></button>
+    <button id="b-color" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="5.500"/><circle cx="15" cy="15" r="5.500"/></svg><span>Por colores</span></button>
+    <button id="b-separar" aria-pressed="false" aria-controls="separar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9 4 4m0 4V4h4M15 9l5-5m-4 0h4v4M9 15l-5 5m0-4v4h4M15 15l5 5m-4 0h4v-4"/></svg><span>Separar</span></button>
+    <button id="b-atras" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/></svg><span>Deshacer</span></button>
+    <button id="b-inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3.500V8h-4.500"/></svg><span>Reiniciar</span></button>
+  </nav>
+</main>
+<dialog id="dinf" aria-labelledby="dinf-t"><h2 id="dinf-t">Cómo usar el atlas</h2>
+<ul><li>Arrastrá para girar. Usá la rueda o pellizcá para acercar. Con dos dedos, o con el botón derecho, movés el cuerpo.</li><li>En <b>Láminas</b> hay vistas ya preparadas por tema. En <b>Sistemas</b> prendés y apagás lo que quieras ver. En <b>Regiones</b> dejás solo una parte del cuerpo.</li><li>Tocá una estructura para ver su nombre, sus accidentes óseos o su origen, inserción, inervación y acción. Con <b>Ocultar</b> podés disecar capa por capa.</li></ul>
+<h3>Alcance</h3><p>Las zonas de origen e inserción pintadas sobre los huesos son las que trae el modelo y no están todas. El modelo es de un hombre adulto. No incluye el aparato genital femenino ni el oído interno, y no muestra variantes anatómicas. Los ganglios linfáticos se ven un poco más grandes que en la realidad. Es material de estudio, no de diagnóstico.</p>
+<h3>Créditos</h3><div class="cred"><p>Modelo 3D: <a href="https://www.z-anatomy.com" target="_blank" rel="noopener noreferrer">Z-Anatomy</a>, The libre 3D atlas of anatomy (Gauthier Kervyn, Kousaku Okubo), licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. Se basa en BodyParts3D, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>
+<p>Nombres: Terminologia Anatomica 2, con traducción al español de Carlos Torres Villar. Modelos de referencia: Universidad de Washington (sustancia blanca) y Universidad de Dundee, CAHID (nervios y forámenes craneales).</p>
+<p>Adaptado para SINAPSIS: mallas simplificadas, colores nuevos, nombres corregidos, riñones de BodyParts3D y sin las partes de uso no comercial. Este modelo adaptado y su visor se comparten con la misma licencia CC BY-SA 4.0. <a href="LICENCIA.txt" target="_blank">Ver licencia y archivos</a>.</p></div>
+<button class="lleno" id="cinf">Cerrar</button></dialog>
+<p id="aviso" class="so" aria-live="polite"></p>
+<script src="../supabase.min.js?v=1798432174"></script><script src="../config.js?v=1798432174"></script><script src="../puerta.js?v=1798432174"></script><script src="entra.js?v=1798432174"></script>
+</body></html>

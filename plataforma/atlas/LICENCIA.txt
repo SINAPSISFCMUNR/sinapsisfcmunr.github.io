@@ -1,0 +1,28 @@
+ATLAS DE ANATOMÍA 3D · LICENCIA Y CRÉDITOS
+
+El modelo 3D de esta carpeta (datos/), sus imágenes (laminas/) y el visor que lo muestra (index.html, app.js, escena.js, estilo.css) se comparten con la licencia Creative Commons Atribución-CompartirIgual 4.0 Internacional (CC BY-SA 4.0):
+https://creativecommons.org/licenses/by-sa/4.0/deed.es
+Podés copiarlos, adaptarlos y compartirlos, también con fines comerciales, si das crédito, indicás los cambios y usás la misma licencia. Los textos de musculos.js son de SINAPSIS y no forman parte de esta licencia. El resto de la plataforma SINAPSIS es una obra independiente y no forma parte de esta licencia.
+
+OBRAS DE ORIGEN
+1. Z-Anatomy, The libre 3D atlas of anatomy. Gauthier Kervyn y Kousaku Okubo. CC BY-SA 4.0. https://www.z-anatomy.com
+2. BodyParts3D, © The Database Center for Life Science. CC BY 4.0. https://dbarchive.biosciencedbc.jp/en/bodyparts3d/
+3. Modelos de referencia usados por Z-Anatomy: "Brainder" y "White matter", Universidad de Washington; "Cranial Nerves and Foramina", Universidad de Dundee, CAHID, CC BY 4.0.
+4. Nombres: Terminologia Anatomica 2; traducción al español de Carlos Torres Villar, publicada con Z-Anatomy.
+
+CAMBIOS HECHOS PARA SINAPSIS
+- Mallas simplificadas y comprimidas; piezas derecha e izquierda unidas en una misma ficha.
+- Colores, luces, láminas, regiones y visor nuevos.
+- Nombres en español revisados y corregidos.
+- Riñones reemplazados por los de BodyParts3D (CC BY 4.0).
+- Se quitaron las partes de uso no comercial: riñón, pelvis renal y vasos intrarrenales detallados, y oído interno.
+- Corregidos el sentido de algunas marcas de origen e inserción y los nombres de las porciones del trapecio.
+- Ganglios linfáticos engrosados 2,5 mm para que se distingan.
+
+PROGRAMAS
+three.js, © three.js authors, licencia MIT (aviso incluido en three.min.js).
+
+ARCHIVOS
+datos/atlas.json tiene los nombres, el árbol, las láminas y las marcas. Cada datos/<sistema>.json tiene las mallas comprimidas (gzip en base64); escena.js muestra cómo leerlas.
+
+Material de estudio. No sirve para diagnóstico.

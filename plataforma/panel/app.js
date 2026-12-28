@@ -181,9 +181,11 @@ function jogo(){
 }
 
 /* ---------- atlas de anatomia ---------- */
-// montado uma vez só: ao voltar para a aba, o corpo já carregado reaparece
-let atlas3d=null;
-function atlas(){if($("#atlas3d"))return;$("#tela").replaceChildren(atlas3d||(atlas3d=montaAtlas()))}
+// página própria (sitio/atlas/) num quadro fora da #tela: ao trocar de aba ele só se esconde, e o corpo já carregado reaparece
+function atlas(){
+  $("#tela").replaceChildren();if($("#marco"))return;
+  const m=document.createElement("iframe");m.id="marco";m.title="Atlas de anatomía en 3D";m.src="../atlas/";m.allow="fullscreen";$("#tela").after(m);
+}
 
 /* ---------- flashcards ---------- */
 let fa="",vira=false,livre=null,abreNovo=false;
@@ -253,8 +255,8 @@ function mostra(nova=true){
   if(MIRA&&lidos.size<Object.keys(VAZIO).length){$("#tela").innerHTML=`<div class="cx"><h2>Abriendo el panel de ${esc(CUENTA.nombre)}</h2><p class="vazio">Si tarda, revisá internet.</p></div>`;return}
   const [r,sub]=location.hash.slice(1).split("/"),t=TELAS[r]?r:"inicio";if(t!=="resumos"||!sub)document.body.classList.remove("cheia");
   if(nova){fechaAviso();gravaAberto?.();gravaAberto=null;editando=false;zera=false;vira=false;livre=null;abreNovo=false}
-  TELAS[t](sub);$$(".aba").forEach(a=>a.getAttribute("href")==="#"+t?(a.setAttribute("aria-current","page"),nova&&a.parentElement.scrollWidth>a.parentElement.clientWidth&&(a.parentElement.scrollLeft=a.offsetLeft-a.parentElement.clientWidth/2+30)):a.removeAttribute("aria-current"));
-  if(nova&&rota){scrollTo(0,0);$("#tela").focus({preventScroll:true})}rota=t;
+  document.body.classList.toggle("en-atlas",t==="atlas");TELAS[t](sub);$$(".aba").forEach(a=>a.getAttribute("href")==="#"+t?(a.setAttribute("aria-current","page"),nova&&a.parentElement.scrollWidth>a.parentElement.clientWidth&&(a.parentElement.scrollLeft=a.offsetLeft-a.parentElement.clientWidth/2+30)):a.removeAttribute("aria-current"));
+  if(nova&&rota){scrollTo(0,0);(t==="atlas"?$("#marco"):$("#tela")).focus({preventScroll:true})}rota=t;
   if(MIRA)$$("#tela input,#tela textarea").forEach(e=>{if(e.type==="checkbox")e.disabled=true;else e.readOnly=true});
 }
 /* refaz a tela sem perder o foco do teclado */

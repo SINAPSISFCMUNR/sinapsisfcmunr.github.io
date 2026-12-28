@@ -1,0 +1,34 @@
+/* Mesa oral */
+.ms-g{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.ms-form,.ms-ev,.ms-meet{display:grid;gap:20px}.ms-meet{gap:12px}.ms-meet .btn,.ms-ev .btn{justify-self:start}
+.ms-op>b{display:block;margin-bottom:8px;font-size:14px;font-weight:600}
+.ms-n{min-width:46px;padding-inline:10px;text-align:center;font-variant-numeric:tabular-nums}
+.ms-sortea{min-height:56px;font-size:1.1rem}
+.erro{margin:0;color:var(--mal);font-weight:500}.erro:empty,.ms-ok:empty{display:none}.ms-ok{color:var(--lima);font-weight:600}
+.ms-ab{display:grid;gap:14px;justify-items:start}
+.ms-l h2{margin-bottom:8px}.ms-l .vazio{padding:10px 0 0}
+.ms-fila{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;min-height:64px;padding:10px 0;border-top:1px solid var(--ln);color:var(--ink);text-decoration:none}
+.ms-l h2+.ms-fila{border-top:0}.ms-fila:hover b{color:var(--lima)}
+.ms-fila b{display:block;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.ms-fila small{font-size:13px;color:var(--soft)}
+.ms-nota{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--lima);color:var(--bg);font:800 1.3rem/1 var(--t)}.ms-nota.va{background:rgba(243,247,238,.1);color:var(--mu)}
+.ms-ch{padding:4px 11px;border-radius:99px;background:rgba(243,247,238,.12);font-size:13px;font-weight:600;white-space:nowrap}.ms-ch.expone,.ms-ch.prepara{background:var(--lima);color:var(--bg)}
+.ms-d{display:grid;gap:16px}
+.ms-reloj{display:grid;gap:14px;padding:26px 30px;border-radius:28px;background:var(--lima);color:var(--bg)}
+.ms-reloj>p{font-weight:600}.ms-reloj>b{font:800 clamp(5rem,15vw,10rem)/.85 var(--t);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.ms-reloj.prepara{background:var(--ink)}.ms-reloj.poco,.ms-reloj.fin{background:var(--mal)}
+.ms-reloj .barra{background:rgba(11,61,46,.18)}.ms-reloj .barra i{background:var(--bg);transition:none}
+.ms-reloj .btn{background:var(--bg);border-color:var(--bg);color:var(--ink)}.ms-reloj .btn.vz{background:transparent;color:var(--bg)}.ms-reloj .btn.vz:hover{background:rgba(11,61,46,.1)}
+.ms-reloj :focus-visible{outline-color:var(--bg)}.ms-reloj .erro{color:#7a1500}
+.ms-up{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 34px;align-items:start}
+.ms-num b{display:block;font:800 clamp(3.4rem,8vw,5.6rem)/.95 var(--t);letter-spacing:-.05em;color:var(--lima);white-space:nowrap;font-variant-numeric:tabular-nums}.ms-num small{font-weight:600;color:var(--soft)}
+.ms-caso h2{margin-bottom:12px}.ms-caso blockquote{margin:0 0 10px;font-size:1.08rem;line-height:1.6;white-space:pre-line}.ms-caso a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.girando .ms-caso,.girando .ms-reloj,.girando .ms-ev{visibility:hidden}
+.ms-ev details{border-top:1px solid var(--ln);padding-top:4px}.ms-ev{gap:14px}
+.ms-ev summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}
+.ms-t{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:6px 0;border-top:1px solid var(--ln)}
+.ms-br{flex:none;display:flex;gap:6px}.ms-br button{min-height:44px;padding:0 14px;border:1px solid rgba(243,247,238,.24);border-radius:99px;background:none;color:var(--soft);font-size:14px;font-weight:600}
+.ms-br [data-v=b][aria-pressed=true]{background:var(--lima);border-color:var(--lima);color:var(--bg)}.ms-br [data-v=r][aria-pressed=true]{background:var(--mal);border-color:var(--mal);color:#4a1206}
+.ms-res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:34px;align-items:center}.ms-gran b{display:block;font:800 6rem/.9 var(--t);letter-spacing:-.05em;color:var(--lima)}.ms-gran small{font-weight:600;color:var(--soft)}
+.ms-dv{margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}.ms-d .pontos{margin-top:10px}
+@media(max-width:1080px){.ms-g{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.ms-up,.ms-res{grid-template-columns:minmax(0,1fr);gap:14px}.ms-t{flex-direction:column;align-items:stretch;gap:8px;padding:12px 0}.ms-br button{flex:1}.ms-reloj{padding:22px 20px}.ms-fila{grid-template-columns:44px minmax(0,1fr)}.ms-ch{grid-column:2;justify-self:start}}

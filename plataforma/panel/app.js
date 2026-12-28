@@ -231,7 +231,7 @@ function perguntas(){
 }
 
 /* ---------- navegação e ações ---------- */
-const TELAS={inicio,calendario:()=>window.pantallaCalendario?.(),unidades,jogo,auscultacion:()=>window.pantallaAusculta?.(),ecg:()=>window.pantallaEcg?.(),semiotecnia:()=>window.pantallaSemio?.(),diccionario:()=>window.pantallaDic?.(),atlas,flashcards:MZ.pantalla,perguntas,resumos};let rota="";
+const TELAS={inicio,calendario:()=>window.pantallaCalendario?.(),unidades,jogo,auscultacion:()=>window.pantallaAusculta?.(),ecg:()=>window.pantallaEcg?.(),semiotecnia:()=>window.pantallaSemio?.(),diccionario:()=>window.pantallaDic?.(),atlas,flashcards:MZ.pantalla,perguntas,mesa:sub=>window.pantallaMesa?.(sub),resumos};let rota="";
 /* Ciclo clínico: una sola entrada en el menú; abre la última de sus pestañas que se usó */
 const CLINICO=["ecg","auscultacion","semiotecnia"];let clinico=CLINICO[0];
 function mostra(nova=true){

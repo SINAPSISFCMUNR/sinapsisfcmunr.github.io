@@ -63,11 +63,21 @@
   window.CUENTA={...quien,mira,foto:async fid=>bien(await sb.storage.from("fotos").download(id+"/"+fid+".jpg")),salir:()=>cierra("")};
   window.NUBE={use:async q=>q==="db"?{doc,collection:coleccion}:q==="user"?{id:async()=>id}:fotos};
 
+  /* mesa oral: el alumno (o el profesor mirando su panel) ve las suyas; el profesor, en su propio panel, las de todos */
+  window.ORAL={
+    async lee(){let q=sb.from("mesas").select("*");if(mira||yo.role!=="admin")q=q.eq("alumno",id);return bien(await q.order("creada",{ascending:false}).limit(300))},
+    crea:async m=>{soloLee();return bien(await sb.from("mesas").insert(m).select("*").single())},
+    cambia:async(mid,c)=>{soloLee();return bien(await sb.from("mesas").update(c).eq("id",mid).select("*").single())},
+    hora:async()=>bien(await sb.rpc("hora")),
+    alumnos:async()=>bien(await sb.from("profiles").select("id,nombre").eq("role","aluno").eq("status","ativo").order("nombre")),
+    meet:async u=>{soloLee();bien(await sb.from("contenidos").upsert({clave:"MESA",valor:{meet:u}},{onConflict:"clave"}))}};
+
   /* el contenido de la mentoría no está en el sitio: el banco lo entrega solo a quien tiene acceso */
   let filas;try{filas=bien(await sb.from("contenidos").select("clave,valor"))}catch{filas=[]}
   const PIEZAS=["AREAS","CARTOES","LICOES","PERGUNTAS","GUIA"],hay=new Map(filas.map(f=>[f.clave,f.valor]));document.body.hidden=false;
   if(PIEZAS.some(k=>!hay.has(k))){document.querySelector("#tela").textContent="No pude abrir el contenido. Recargá la página en un momento.";return}
   for(const k of PIEZAS)window[k]=hay.get(k);window.AUSCULTA=hay.get("AUSCULTA");window.ECG=hay.get("ECG");window.DICCIONARIO=hay.get("DICCIONARIO");window.SEMIO=hay.get("SEMIO");
+  window.MESA=hay.get("MESA");
   if(!mira)sb.rpc("marca_ingreso").then(()=>{},()=>{});
-  cargaScripts("purify.min.js","resumos.js","mazos/importar.js","mazos/mazos.js","calendario/mesas.js","app.js","calendario/calendario.js","ausculta/sonidos.js","ausculta/ausculta.js","ecg/trazos.js","ecg/teoria.js","ecg/ecg.js","dic/dic.js","semiotecnia/cuerpo.js","semiotecnia/maniobras.js","semiotecnia/semiotecnia.js");
+  cargaScripts("purify.min.js","resumos.js","mazos/importar.js","mazos/mazos.js","calendario/mesas.js","app.js","calendario/calendario.js","ausculta/sonidos.js","ausculta/ausculta.js","ecg/trazos.js","ecg/teoria.js","ecg/ecg.js","dic/dic.js","semiotecnia/cuerpo.js","semiotecnia/maniobras.js","semiotecnia/semiotecnia.js","mesa/mesa.js");
 })().catch(()=>{});

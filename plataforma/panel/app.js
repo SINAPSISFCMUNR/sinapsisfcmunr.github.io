@@ -154,8 +154,8 @@ function unidades(sub){
 const X='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',SOBE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
 const itemHtml=(id,x,k)=>`<li class="it" data-it="${esc(x.id)}"><input type="checkbox" data-c="${esc(x.id)}" ${x.f?"checked":""} aria-label="Hecho: ${esc(x.t)}"><textarea rows="1" data-e="${esc(x.id)}" maxlength="400" aria-label="Texto del ítem" placeholder="Escribí acá">${esc(x.t)}</textarea><button data-f="sobe" data-v="${esc(x.id)}" aria-label="Subir ítem" ${k?"":"disabled"}>${SOBE}</button><button data-f="tira-i" data-v="${esc(x.id)}" aria-label="Eliminar ítem">${X}</button></li>`;
 const itensHtml=(id,g)=>`<ul class="its" data-l="${id}">${doGrupo(id,g).map((x,k)=>itemHtml(id,x,k)).join("")}</ul><button class="mais" data-f="mais" data-v="${id}" ${g===undefined?"":`data-g="${g}"`}>Agregar ítem</button>`;
-/* seta que recolhe um grupo inteiro; a escolha fica salva */
-const rec=id=>!!S.cfg.rec?.[id];
+/* los grupos empiezan cerrados cada vez que se abre la unidad; lo que el alumno abre dura mientras sigue en ella */
+const abiertos=new Set(),rec=id=>!abiertos.has(id);
 const seta=(id,txt)=>`<button class="seta" data-f="rec" data-v="${id}" aria-expanded="${!rec(id)}" aria-controls="rec-${id}">${txt}</button>`;
 const grupoHtml=(id,g,n)=>{const c=id+":"+g;return`<section class="cx sec"><div class="linha"><h2 lang="es">${seta(c,esc(n))}</h2><span data-tot="${c}">${feitos(id,g)}/${quantos(id,g)}</span></div><div id="rec-${c}" lang="es" ${rec(c)?"hidden":""}>${itensHtml(id,g)}</div></section>`};
 const pontos=l=>`<ul class="pontos">${l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
@@ -238,7 +238,7 @@ function mostra(nova=true){
   if(MIRA&&lidos.size<Object.keys(VAZIO).length){$("#tela").innerHTML=`<div class="cx"><h2>Abriendo el panel de ${esc(CUENTA.nombre)}</h2><p class="vazio">Si tarda, revisá internet.</p></div>`;return}
   if(location.hash==="#clinico")history.replaceState(null,"","#"+clinico);
   const [r,sub]=location.hash.slice(1).split("/"),t=TELAS[r]?r:"inicio";if(t!=="resumos"||!sub)document.body.classList.remove("cheia");
-  if(nova){fechaAviso();gravaAberto?.();gravaAberto=null;editando=false;zera=false;MZ.limpia()}
+  if(nova){abiertos.clear();fechaAviso();gravaAberto?.();gravaAberto=null;editando=false;zera=false;MZ.limpia()}
   const enClinico=CLINICO.includes(t);if(enClinico)clinico=t;document.body.classList.toggle("en-clinico",enClinico);
   document.body.classList.toggle("en-atlas",t==="atlas");TELAS[t](sub);$$(".aba").forEach(a=>a.getAttribute("href")==="#"+t||enClinico&&a.getAttribute("href")==="#clinico"?(a.setAttribute("aria-current",a.getAttribute("href")==="#"+t?"page":"true"),nova&&a.parentElement.scrollWidth>a.parentElement.clientWidth&&(a.parentElement.scrollLeft=a.offsetLeft-a.parentElement.clientWidth/2+30)):a.removeAttribute("aria-current"));
   if(nova&&rota){scrollTo(0,0);(t==="atlas"?$("#marco"):$("#tela")).focus({preventScroll:true})}rota=t;
@@ -251,7 +251,7 @@ const ACOES={...ACOES_R,...MZ.acciones,...IMPORTA.acciones,
   "cd-edita"(){editando=true;contagem();$("#fn").focus()},
   "cd-cancela"(){editando=false;contagem();$("button.mudar").focus()},
   area(v){area=v;refaz(`[data-f=area][data-v=${v}]`)},
-  rec(v){S.cfg={...S.cfg,rec:{...S.cfg.rec,[v]:!rec(v)}};guarda("cfg",false);refaz(`[data-f=rec][data-v="${v}"]`)},
+  rec(v){abiertos.delete(v)||abiertos.add(v);refaz(`[data-f=rec][data-v="${v}"]`)},
   mais(v,e){novoItem(v,null,e.dataset.g)},
   sobe(v,e){const id=listaDe(e);muda(id,l=>{const k=l.i.findIndex(x=>x.id===v);let a=k-1;while(a>=0&&(l.i[a].g||"")!==(l.i[k].g||""))a--;if(a>=0)l.i.splice(a,0,...l.i.splice(k,1))});refaz(`[data-f=sobe][data-v="${v}"]`)},
   "tira-i"(v,e){const a=S.listas,id=listaDe(e);muda(id,l=>{l.i=l.i.filter(x=>x.id!==v)});const g=a[id]?.i.find(x=>x.id===v)?.g;refaz(g===undefined?"[data-f=mais]":`[data-f=mais][data-g="${g}"]`);desfazer("Ítem eliminado.",a)},

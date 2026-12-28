@@ -67,7 +67,7 @@
   let filas;try{filas=bien(await sb.from("contenidos").select("clave,valor"))}catch{filas=[]}
   const PIEZAS=["AREAS","CARTOES","LICOES","PERGUNTAS","GUIA"],hay=new Map(filas.map(f=>[f.clave,f.valor]));document.body.hidden=false;
   if(PIEZAS.some(k=>!hay.has(k))){document.querySelector("#tela").textContent="No pude abrir el contenido. Recargá la página en un momento.";return}
-  for(const k of PIEZAS)window[k]=hay.get(k);window.AUSCULTA=hay.get("AUSCULTA");window.ECG=hay.get("ECG");
+  for(const k of PIEZAS)window[k]=hay.get(k);window.AUSCULTA=hay.get("AUSCULTA");window.ECG=hay.get("ECG");window.DICCIONARIO=hay.get("DICCIONARIO");
   if(!mira)sb.rpc("marca_ingreso").then(()=>{},()=>{});
-  cargaScripts("atlas3d/painel.js","purify.min.js","resumos.js","app.js","ausculta/sonidos.js","ausculta/ausculta.js","ecg/trazos.js","ecg/ecg.js");
+  cargaScripts("atlas3d/painel.js","purify.min.js","resumos.js","app.js","ausculta/sonidos.js","ausculta/ausculta.js","ecg/trazos.js","ecg/ecg.js","dic/dic.js");
 })().catch(()=>{});

@@ -187,7 +187,7 @@ function atlas(){if($("#atlas3d"))return;$("#tela").replaceChildren(atlas3d||(at
 
 /* ---------- flashcards ---------- */
 let fa="",vira=false,livre=null,abreNovo=false;
-const nomeArea=id=>AREAS.find(a=>a.id===id)?.n||"";
+const nomeArea=id=>AREAS.find(a=>a.id===id)?.n||(id==="dic"?"Diccionario":"");
 /* vista del profesor: cómo va el alumno con las tarjetas, en lugar de la fila para practicar */
 function flashcardsDe(){
   const vistas=baralho().filter(c=>S.rev[c.id]),flojas=vistas.filter(c=>!S.rev[c.id].b),suyas=Object.values(S.meus),pd=pendentes().length;
@@ -248,7 +248,7 @@ function perguntas(){
 }
 
 /* ---------- navegação e ações ---------- */
-const TELAS={inicio,unidades,jogo,auscultacion:()=>window.pantallaAusculta?.(),ecg:()=>window.pantallaEcg?.(),atlas,flashcards,perguntas,resumos};let rota="";
+const TELAS={inicio,unidades,jogo,auscultacion:()=>window.pantallaAusculta?.(),ecg:()=>window.pantallaEcg?.(),diccionario:()=>window.pantallaDic?.(),atlas,flashcards,perguntas,resumos};let rota="";
 function mostra(nova=true){
   if(MIRA&&lidos.size<Object.keys(VAZIO).length){$("#tela").innerHTML=`<div class="cx"><h2>Abriendo el panel de ${esc(CUENTA.nombre)}</h2><p class="vazio">Si tarda, revisá internet.</p></div>`;return}
   const [r,sub]=location.hash.slice(1).split("/"),t=TELAS[r]?r:"inicio";if(t!=="resumos"||!sub)document.body.classList.remove("cheia");

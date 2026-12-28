@@ -240,7 +240,7 @@ function mostra(nova=true){
 /* refaz a tela sem perder o foco do teclado */
 function refaz(sel){mostra(false);const e=sel&&$(sel);if(e&&!e.disabled)e.focus({preventScroll:true})}
 addEventListener("hashchange",()=>mostra());
-const ACOES={...ACOES_R,...MZ.acciones,
+const ACOES={...ACOES_R,...MZ.acciones,...IMPORTA.acciones,
   "cd-edita"(){editando=true;contagem();$("#fn").focus()},
   "cd-cancela"(){editando=false;contagem();$(".mudar").focus()},
   area(v){area=v;refaz(`[data-f=area][data-v=${v}]`)},

@@ -87,7 +87,7 @@ function creaMazo(txt,p){
 
 /* ---------- piezas de pantalla ---------- */
 const TUERCA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>';
-const nav=en=>`<nav class="seg z-nav" aria-label="Flashcards">${[["","Mazos"],["agregar","Agregar"],["explorar","Explorar"]].map(([r,n])=>`<a href="#flashcards${r?"/"+r:""}" ${en===r?'aria-current="page"':""}>${n}</a>`).join("")}</nav>`;
+const nav=en=>`<nav class="seg z-nav" aria-label="Flashcards">${[["","Mazos"],["agregar","Agregar"],["explorar","Explorar"],["importar","Importar"]].map(([r,n])=>`<a href="#flashcards${r?"/"+r:""}" ${en===r?'aria-current="page"':""}>${n}</a>`).join("")}</nav>`;
 const opciones=(A,sel,fuera=[],raiz="")=>(raiz?`<option value="">${raiz}</option>`:"")+planos(A).filter(m=>!fuera.includes(m)).map(m=>`<option value="${esc(m.id)}" ${m.id===sel?"selected":""}>${esc(ruta(A,m))}</option>`).join("");
 const num=(n,k,t)=>`<td class="z-n z-${k}${n?"":" cero"}"><span aria-hidden="true">${n}</span><span class="z-oc">${n} ${t}</span></td>`;
 const error=()=>E.error?`<p class="z-err" role="alert">${esc(E.error)}</p>`:"";
@@ -105,7 +105,7 @@ const tabla=(A,l)=>`<table class="z-tb"><thead><tr data-m=""><th scope="col">Maz
 function inicial(A){
   const h=cartas().filter(c=>S.rev[c.id]?.u===dia()).length,faltan=Object.values(S.cartas).some(c=>c.x);
   return topo("Flashcards",h?`Hoy estudiaste ${pl(h,"tarjeta","tarjetas")}.`:"Elegí un mazo para empezar.")+nav("")+
-  `<section class="cx z-caja">${A.raices.length?tabla(A,A.raices):`<p class="vazio">No tenés ningún mazo. Creá el primero.</p>`}</section>
+  `<section class="cx z-caja">${A.raices.length?tabla(A,A.raices):`<p class="vazio">No tenés ningún mazo. Creá el primero o importá los que ya usás.</p>`}</section>
   <div class="z-pie">${E.crea!==null?`<section class="cx">${formCrea(A)}</section>`:`<button class="btn" data-f="z-crea">Crear mazo</button>`}${faltan?`<button class="mais" data-f="z-recupera">Recuperar las tarjetas de SINAPSIS que eliminé</button>`:""}</div>`}
 const migas=(A,m)=>`<nav class="z-mig" aria-label="Ubicación"><a href="#flashcards">Mazos</a>${camino(A,m).slice(0,-1).map(x=>`<a href="#flashcards/${esc(x.id)}">${esc(x.n)}</a>`).join("")}</nav>`;
 const trio=(x,en="")=>`<dl class="z-trio">${[["n","nu","Nuevas"],["a","ap","Aprender"],["r","re","Repasar"]].map(([k,c,n])=>`<div class="z-${c}${en===k?" en":""}"><dt>${n}</dt><dd>${x[k]}</dd></div>`).join("")}</dl>`;
@@ -135,7 +135,7 @@ function editor(A,id,mazoId){
   if(E.borr?.id!==(id||""))E.borr={id:id||"",q:c?.q||"",a:c?.a||"",mz:c?c.en:A.ms.has(mazoId)?mazoId:A.ms.has(E.ultimo)?E.ultimo:A.raices[0]?.id};
   const b=E.borr,cambio=c?.sis&&(S.cartas[id]?.q!=null);
   if(!A.raices.length)return topo("Agregar tarjetas")+nav("agregar")+`<section class="cx z-fin"><h2>Primero creá un mazo</h2><a class="btn" href="#flashcards">Ir a los mazos</a></section>`;
-  return topo(c?"Editar tarjeta":"Agregar tarjetas")+nav(c?"":"agregar")+`<form class="cx novo" data-z="tarjeta" data-v="${esc(id||"")}"><label class="rot">Mazo<select class="campo" name="mz">${opciones(A,b.mz)}</select></label><label class="rot">Pregunta<textarea class="campo z-q" id="nq" name="q" maxlength="500" required>${esc(b.q)}</textarea></label><label class="rot">Respuesta<textarea class="campo" id="na" name="a" maxlength="3000" required>${esc(b.a)}</textarea></label>${c?"":`<label class="chave z-inv"><input type="checkbox" name="inv" ${E.inv?"checked":""}>Crear también la tarjeta inversa</label>`}<div class="linha"><button class="btn">${c?"Guardar cambios":"Agregar tarjeta"}</button>${c?`<button class="btn vz" type="button" data-f="z-vuelve">Cancelar</button>${cambio?`<button class="mais" type="button" data-f="z-original" data-v="${esc(id)}">Volver al texto original</button>`:""}<button class="tira" type="button" data-f="z-tira" data-v="${esc(id)}">Eliminar tarjeta</button>`:""}</div><p class="z-ok" role="status">${esc(E.ok||"")}</p></form>`}
+  return topo(c?"Editar tarjeta":"Agregar tarjetas")+nav(c?"":"agregar")+`<form class="cx novo" data-z="tarjeta" data-v="${esc(id||"")}"><label class="rot">Mazo<select class="campo" name="mz">${opciones(A,b.mz)}</select></label><label class="rot">Pregunta<textarea class="campo z-q" id="nq" name="q" maxlength="1500" required>${esc(b.q)}</textarea></label><label class="rot">Respuesta<textarea class="campo" id="na" name="a" maxlength="3000" required>${esc(b.a)}</textarea></label>${c?"":`<label class="chave z-inv"><input type="checkbox" name="inv" ${E.inv?"checked":""}>Crear también la tarjeta inversa</label>`}<div class="linha"><button class="btn">${c?"Guardar cambios":"Agregar tarjeta"}</button>${c?`<button class="btn vz" type="button" data-f="z-vuelve">Cancelar</button>${cambio?`<button class="mais" type="button" data-f="z-original" data-v="${esc(id)}">Volver al texto original</button>`:""}<button class="tira" type="button" data-f="z-tira" data-v="${esc(id)}">Eliminar tarjeta</button>`:""}</div><p class="z-ok" role="status">${esc(E.ok||"")}</p></form>`}
 const dentro=(A,id)=>A.ms.has(id)?todas(A.ms.get(id)):planos(A).flatMap(m=>m.t);
 function halladas(A){const q=puro(E.busca).trim();return dentro(A,E.filtro).filter(c=>!q||puro(c.q+" "+c.a).includes(q))}
 const situacion=c=>{const e=estado(c);return e==="n"?"Nueva":e==="a"?"Aprendiendo":toca(c)?"Para repasar hoy":"Vuelve el "+fecha(S.rev[c.id].d)};
@@ -157,12 +157,13 @@ function pantalla(){
   if(MIRA)h=profe(A);
   else if(r==="agregar")h=editor(A,"",s);
   else if(r==="editar")h=editor(A,s);
+  else if(r==="importar")h=IMPORTA.pantalla(A);
   else if(r==="explorar"){if(E.filtro===null)E.filtro=A.ms.has(s)?s:"";h=explorador(A)}
   else if(m)h=s==="estudiar"?estudio(A,m):s==="practicar"?practica(A,m):mazo(A,m);
   else h=inicial(A);
   $("#tela").innerHTML=h}
 /* al cambiar de pantalla */
-function limpia(){Object.assign(E,{panel:"",borra:false,crea:null,error:"",actual:null,vira:false,libre:null,antes:null,borr:null,ok:"",desde:E.aqui,aqui:location.hash});E.sel.clear();
+function limpia(){IMPORTA.limpia();Object.assign(E,{panel:"",borra:false,crea:null,error:"",actual:null,vira:false,libre:null,antes:null,borr:null,ok:"",desde:E.aqui,aqui:location.hash});E.sel.clear();
   if(![E.aqui,E.desde].some(h=>/^#flashcards\/editar/.test(h||"")))Object.assign(E,{busca:"",filtro:null,ver:PAG})} // al volver de editar una tarjeta, la búsqueda sigue ahí
 const relista=()=>{const n=$("#z-lista");if(n)n.innerHTML=lista(arma())};
 const foco=s=>refaz(s);
@@ -241,5 +242,5 @@ tela_.addEventListener("dragstart",e=>{const t=e.target.closest?.("tr.z-f");if(!
 tela_.addEventListener("dragover",e=>{const d=destino(e);apaga();if(d){e.preventDefault();d.t.classList.add("z-sobre")}});
 tela_.addEventListener("drop",e=>{const d=destino(e);apaga();if(!d)return;e.preventDefault();const vuelve=foto(),id=lleva;lleva=null;cambia(id,{p:d.id});if(d.id)cambia(d.id,{c:0});mostra(false);avisoCom("Mazo movido.",vuelve)});
 tela_.addEventListener("dragend",()=>{lleva=null;apaga()});
-return{pantalla,limpia,hoy,cartas,acciones,arma,cuenta,califica,creaMazo};
+return{pantalla,limpia,hoy,cartas,acciones,nav,opciones,foto,cambia,arma,cuenta,califica,creaMazo};
 })();

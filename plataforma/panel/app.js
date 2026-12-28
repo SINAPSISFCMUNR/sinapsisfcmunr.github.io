@@ -248,7 +248,7 @@ function perguntas(){
 }
 
 /* ---------- navegação e ações ---------- */
-const TELAS={inicio,unidades,jogo,auscultacion:()=>window.pantallaAusculta?.(),atlas,flashcards,perguntas,resumos};let rota="";
+const TELAS={inicio,unidades,jogo,auscultacion:()=>window.pantallaAusculta?.(),ecg:()=>window.pantallaEcg?.(),atlas,flashcards,perguntas,resumos};let rota="";
 function mostra(nova=true){
   if(MIRA&&lidos.size<Object.keys(VAZIO).length){$("#tela").innerHTML=`<div class="cx"><h2>Abriendo el panel de ${esc(CUENTA.nombre)}</h2><p class="vazio">Si tarda, revisá internet.</p></div>`;return}
   const [r,sub]=location.hash.slice(1).split("/"),t=TELAS[r]?r:"inicio";if(t!=="resumos"||!sub)document.body.classList.remove("cheia");

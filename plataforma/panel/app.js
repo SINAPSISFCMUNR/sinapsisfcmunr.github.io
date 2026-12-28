@@ -163,7 +163,7 @@ function unidade(u){
    ${g.grupos.map(b=>grupoHtml(u.id,b.id,b.n)).join("")}${grupoHtml(u.id,"","Otros ítems")}${volta}</div>
   <div class="lat"><section class="cx" lang="es"><h2>Objetivos específicos</h2>${pontos(g.especificos)}<h2>Objetivos generales</h2>${pontos(g.generales)}</section>
    ${suas}
-   <section class="cx" lang="es"><h2>Bibliografía</h2>${g.biblio.map(([n,l])=>`<h3>${esc(n)}</h3>${pontos(l)}`).join("")}<p class="fonte">Guía Nutrición 2026, FCM UNR, ${esc(g.pag)}.</p></section></div></div>`
+   <section class="cx" lang="es"><h2>Bibliografía</h2>${g.biblio.map(([n,l])=>`<h3>${esc(n)}</h3>${pontos(l)}`).join("")}<p class="fonte">Guía ${u.a.id==="cyd"?"Crecimiento y Desarrollo":u.a.n} 2026, FCM UNR, ${esc(g.pag)}.</p></section></div></div>`
   :`<div class="det"><section class="cx"><h2 style="margin-bottom:12px">Checklist de la unidad</h2>${itensHtml(u.id)}${volta}</section>${suas}</div>`);
   ajusta();
 }

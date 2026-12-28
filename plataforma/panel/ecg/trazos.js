@@ -111,8 +111,9 @@ const F={
   mpd:(L,d)=>{for(let r=.5;r<DUR+1;r+=.857){espiga(L,r-.275);P(L,r-.265,d.p);marca(L,r)}},
   mpc:(L)=>{for(let k=0,r=.45;r<DUR+1;k++,r+=.857){if([0,0,1,0,1,1,0][k%7]){espiga(L,r-.085);L.marcas[L.marcas.length-1][2]="Sin captura"}else marca(L,r)}},
   /* cavidades y miocardio */
-  hvi:(L,d)=>regular(L,d,74,{an:1.12,dq:.1}),hvd:(L,d)=>regular(L,d,82),ad:(L,d)=>regular(L,d,86),ai:(L,d)=>regular(L,d,70,{pr:.19}),mch:(L,d)=>regular(L,d,70),api:(L,d)=>regular(L,d,66,{tw:.056}),ami:(L,d)=>regular(L,d,78),tak:(L,d)=>regular(L,d,76,{qt:.47,tw:.06}),arv:(L,d)=>regular(L,d,68,{dq:.12}),
+  hvi:(L,d)=>regular(L,d,74,{an:1.12,dq:.1}),hvd:(L,d)=>regular(L,d,82),ad:(L,d)=>regular(L,d,86),ai:(L,d)=>regular(L,d,70,{pr:.19}),bia:(L,d)=>regular(L,d,72,{pr:.18}),mch:(L,d)=>regular(L,d,70),api:(L,d)=>regular(L,d,66,{tw:.056}),ami:(L,d)=>regular(L,d,78),tak:(L,d)=>regular(L,d,76,{qt:.47,tw:.06}),arv:(L,d)=>regular(L,d,68,{dq:.12}),
   /* isquemia */
+  evo:(L,d)=>regular(L,d,80,{tw:.05,dq:.09}),
   hip:(L,d)=>regular(L,d,80,{tw:.058}),il:(L,d)=>regular(L,d,82,{tw:.05}),ip:(L,d)=>regular(L,d,78),iv:(L,d)=>regular(L,d,64,{tw:.05}),wel:(L,d)=>regular(L,d,68,{tw:.046}),dew:(L,d)=>regular(L,d,86,{tw:.056}),ant:(L,d)=>regular(L,d,70,{dq:.1}),ane:(L,d)=>regular(L,d,74,{dq:.1}),tin:(L,d)=>regular(L,d,76,{tw:.045}),
   sga:(L,d,l)=>{for(let r=.42;r<DUR+1;r+=.8){P(L,r-.195,d.p);if(l==="V2"){L.g(r-.022,.007,.1);L.g(r+.03,.03,-1.2);L.mes(r+.1,r+.24,-.2,.014);L.g(r+.27,.05,.1,.04)}else{L.g(r-.002,.02,.8);L.g(r+.055,.022,.8);L.mes(r+.1,r+.25,.26,.014);L.g(r+.275,.05,.3,.04)}L.R.push(r+.02);L.m(r-.045,r+.105,"QRS");L.m(r+.16,r+.37,"T")}},
   der:(L,d)=>{for(let k=0,r=.4;r<DUR+1;k++,r+=60/112){const f=k%2?.42:1;lat(L,{...d,q:d.q*f,r:d.r*f,s:d.s*f,t:d.t*(k%2?.7:1)},r,60/112,{pr:.13,qt:.29,tw:.033})}},
@@ -144,6 +145,8 @@ const D={
   hvi:{V1:{r:.12,s:-1.62,st:.09,t:.3},V5:{q:-.1,r:1.92,s:-.05,st:-.12,t:-.3}},
   hvd:{V1:{q:-.03,r:1.05,s:-.2,st:-.06,t:-.25},V6:{r:.45,s:-.62,t:.15}},
   ad:{DII:{p:.31},V1:{p:.2}},ai:{DII:{p:.12,pf:"mit"},V1:{p:.07,pf:"mitv"}},
+  bia:{DII:{p:.27,pf:"mit"},V1:{p:.17,pf:"mitv"}},
+  evo:{V2:{q:0,r:0,s:0,x:[[0,.017,-.95]],st:.16,t:-.4},V3:{q:0,r:0,s:0,x:[[0,.017,-.8]],st:.17,t:-.46},V4:{q:0,r:.55,s:0,x:[[-.026,.0125,-.42]],st:.1,t:-.36}},
   mch:{DI:{q:-.32,r:1,s:0,t:-.15},V5:{q:-.36,r:1.8,st:-.07,t:-.3}},
   api:{V4:{r:1.75,s:-.2,st:-.08,t:-1.1},V5:{r:1.6,s:-.05,st:-.07,t:-.85}},
   ami:{DII:{p:.09,q:-.03,r:.26,s:-.07,t:.06},V2:{q:0,r:0,s:0,x:[[0,.016,-.8]],t:.14}},
@@ -174,7 +177,7 @@ const D={
   inv:{DI:{p:-.09,q:.05,r:-.75,s:.08,t:-.2},aVR:{p:.03,q:-.05,r:.35,s:-.06,t:.09}}};
 /* derivaciones que se muestran; las demás llevan solo DII */
 const DER={brd:["V1","V6"],bri:["V1","V6"],wpw:["DII","V1"],ii:["DII","DIII","aVL"],ia:["V2","V4","DIII"],isq:["V4","V5","aVR"],per:["DII","V5","aVR"],hk:["DII","V3"],lk:["DII","V3"],qt:["DII","V5"],
-  hai:["DI","DII","DIII"],hpi:["DI","DII","DIII"],brdi:["V1","V6"],bif:["V1","DI","DII"],hvi:["V1","V5"],hvd:["V1","V6"],ad:["DII","V1"],ai:["DII","V1"],mch:["DI","V5"],api:["V4","V5"],ami:["DII","V2"],tak:["V3","V4"],arv:["V1","V2"],
+  hai:["DI","DII","DIII"],hpi:["DI","DII","DIII"],brdi:["V1","V6"],bif:["V1","DI","DII"],hvi:["V1","V5"],hvd:["V1","V6"],ad:["DII","V1"],ai:["DII","V1"],bia:["DII","V1"],evo:["V2","V3","V4"],mch:["DI","V5"],api:["V4","V5"],ami:["DII","V2"],tak:["V3","V4"],arv:["V1","V2"],
   hip:["V2","V3"],il:["DI","aVL","DIII"],ip:["V2","V8"],iv:["V1","V4R","DIII"],wel:["V2","V3"],dew:["V3","aVR"],ant:["DIII","aVF"],ane:["V2","V3"],tin:["V4","V5"],sga:["V2","V6"],der:["DII","V3"],rp:["DII","V4"],
   bru:["V1","V2"],br2:["V1","V2"],qtc:["DII","V3"],hca:["DII","V3"],hoc:["DII","V3"],dig:["DII","V5"],tca:["DI","aVR"],tep:["DI","DIII","V2"],hit:["DII","V4"],hsa:["DII","V4"],epo:["DII","DI","V6"],mix:["DII","V5"],dex:["DI","V1","V6"],inv:["DI","aVR","V6"]};
 function onditas(L,a,z,fin=99){const c=[[5.6,1],[6.7,.8],[7.9,.6]].map(([f,k])=>[f,k,z()*6]);for(let i=0;i<N;i++){const t=i/SR;let v=0;for(const[f,k,p]of c)v+=k*Math.sin(2*Math.PI*f*t+p+Math.sin(t*2.3+p));L.y[i]+=a*v*lis((fin-t)/.05)}}
@@ -186,4 +189,12 @@ function traza(id,l){
   const L=lienzo();F[id](L,con(D[id],l),l);const z=azar(k.length*77+k.charCodeAt(0));
   let b=0;for(let i=0;i<N;i++){b=b*.9+(z()-.5)*.012;L.y[i]+=b+.012*Math.sin(2*Math.PI*.25*i/SR)}
   const o={y:L.y,sr:SR,dur:DUR,marcas:L.marcas.sort((a,b)=>a[0]-b[0]),R:L.R.filter(r=>r>=0&&r<DUR).sort((a,b)=>a-b)};caja.set(k,o);return o}
-return{traza:(id,l)=>traza(id.split("@")[0],l),der:id=>DER[id.split("@").pop()]||["DII"],CASOS:Object.keys(F),SR,DUR}})();
+/* un latido suelto de DII con los cambios pedidos, para los dibujos de la teoría */
+function forma(o={}){
+  const L=lienzo(),r=.5,d={...NOR.DII,...o,x:[]},op={};for(const k of["pr","qt","tw","an"])if(o[k]!=null)op[k]=o[k];
+  if(o.wpw){P(L,r-.155,d.p);L.g(r-.014,.0215,.48);L.g(r+.016,.0125,1);L.g(r+.045,.01,-.14);L.g(r+.265,.052,-.14,.04)}
+  else{
+    if(o.aq){d.x.push([-.026,.0125,d.q]);d.q=0}if(o.qs)d.x.push([0,.019,o.qs]);if(o.j)d.x.push([.046,.007,o.j]);if(o.cub)d.x.push([.13,.05,o.cub]);
+    lat(L,d,r,.85,op);if(o.pd)L.mes(r-.105,r-.035,o.pd,.006,.004);if(o.u)L.g(r+.45,.04,o.u)}
+  return{y:L.y,sr:SR}}
+return{forma,traza:(id,l)=>traza(id.split("@")[0],l),der:id=>DER[id.split("@").pop()]||["DII"],CASOS:Object.keys(F),SR,DUR}})();

@@ -1,10 +1,14 @@
 "use strict";
 /* Pestaña "Electrocardiograma". Los textos llegan del banco (ECG); los trazados se calculan en trazos.js. */
 window.pantallaEcg=(()=>{
-const SERIES=[["Lo básico","Los cinco trazados para empezar",["rsn","bs","ts","fa","ev"]],["Ritmo sinusal y pausas","Arritmia respiratoria, pausas y ritmos auriculares",["asr","ps","bsa","tb","rab","mig"]],["Bloqueos AV","Primer grado, Mobitz I, Mobitz II y completo",["b1","m1","m2","b3"]],["Bloqueos AV difíciles","2:1, avanzado y con fibrilación auricular",["b21","bav","fab"]],["Extrasístoles","Auricular, de la unión, bigeminia y trigeminia",["ea","eab","eu","big","tri"]],["Salvas ventriculares","Polimorfas, dupla y taquicardia no sostenida",["pol","dup","tvns"]],["Taquicardias regulares","Aleteo, reentradas y foco auricular",["aa","aa2","tsv","tav","ta"]],["Ritmos supraventriculares irregulares","Y el ritmo de la unión",["far","fap","tam","uni"]],["Ventriculares y paro","Las que no se pueden pasar por alto",["tv","tdp","fv","asi","riva"]],["Ventriculares poco frecuentes","Aleteo, fibrilación fina, escape y bidireccional",["alv","fvf","riv","tvb"]],["Bloqueos de rama","Ramas y fascículos",["brd","bri","brdi","hai","hpi","bif"]],["Marcapasos y preexcitación","Espigas, captura y onda delta",["mp","mpd","mpc","wpw"]],["Cavidades y miocardio","Hipertrofias, aurículas y miocardiopatías",["hvi","hvd","ad","ai","mch","arv"]],["Infartos por territorio","Inferior, anterior, lateral, posterior y derecho",["ii","ia","il","ip","iv"]],["Isquemia que se escapa","Patrones que también son una urgencia",["hip","wel","dew","isq","tin","sga"]],["Después del infarto y pericardio","Secuelas, pericarditis, derrame y repolarización",["ant","ane","per","der","rp"]],["QT y canalopatías","QT largo, QT corto y Brugada",["qt","qtc","bru","br2"]],["Electrolitos","Potasio y calcio, altos y bajos",["hk","hkg","lk","hca","hoc"]],["Fármacos y otras causas","Digoxina, embolia, hipotermia y más",["dig","tca","tep","hit","hsa","epo"]],["Trampas del trazado","Cables, posición, movimiento y voltaje bajo",["dex","inv","tem","mix"]]];
+const SERIES=[["Lo básico","Los cinco trazados para empezar",["rsn","bs","ts","fa","ev"],"Para empezar"],
+["Ritmo sinusal y pausas","Arritmia respiratoria, pausas y ritmos auriculares",["asr","ps","bsa","tb","rab","mig"],"Ritmo"],["Extrasístoles","Auricular, de la unión, bigeminia y trigeminia",["ea","eab","eu","big","tri"],"Ritmo"],["Salvas ventriculares","Polimorfas, dupla y taquicardia no sostenida",["pol","dup","tvns"],"Ritmo"],["Taquicardias regulares","Aleteo, reentradas y foco auricular",["aa","aa2","tsv","tav","ta"],"Ritmo"],["Ritmos supraventriculares irregulares","Y el ritmo de la unión",["far","fap","tam","uni"],"Ritmo"],["Ventriculares y paro","Las que no se pueden pasar por alto",["tv","tdp","fv","asi","riva"],"Ritmo"],["Ventriculares poco frecuentes","Aleteo, fibrilación fina, escape y bidireccional",["alv","fvf","riv","tvb"],"Ritmo"],
+["Bloqueos AV","Primer grado, Mobitz I, Mobitz II y completo",["b1","m1","m2","b3"],"Conducción"],["Bloqueos AV difíciles","2:1, avanzado y con fibrilación auricular",["b21","bav","fab"],"Conducción"],["Bloqueos de rama","Ramas y fascículos",["brd","bri","brdi","hai","hpi","bif"],"Conducción"],["Marcapasos y preexcitación","Espigas, captura y onda delta",["mp","mpd","mpc","wpw"],"Conducción"],
+["Aurículas y ventrículos","Sobrecargas de las cuatro cavidades",["hvi","hvd","ad","ai","bia"],"Músculo e irrigación"],["Miocardiopatías","Hipertrófica, apical, amiloidosis y más",["mch","api","ami","tak","arv"],"Músculo e irrigación"],["Infartos por territorio","Inferior, anterior, lateral, posterior y derecho",["ii","ia","il","ip","iv"],"Músculo e irrigación"],["Evolución del infarto","De la T hiperaguda a la secuela",["hip","evo","ant","ane"],"Músculo e irrigación"],["Isquemia que se escapa","Patrones que también son una urgencia",["wel","dew","isq","tin","sga"],"Músculo e irrigación"],["Pericardio y repolarización","Pericarditis, derrame y repolarización precoz",["per","der","rp"],"Músculo e irrigación"],
+["QT y canalopatías","QT largo, QT corto y Brugada",["qt","qtc","bru","br2"],"Repolarización y causas generales"],["Electrolitos","Potasio y calcio, altos y bajos",["hk","hkg","lk","hca","hoc"],"Repolarización y causas generales"],["Fármacos y otras causas","Digoxina, embolia, hipotermia y más",["dig","tca","tep","hit","hsa","epo"],"Repolarización y causas generales"],["Trampas del trazado","Cables, posición, movimiento y voltaje bajo",["dex","inv","tem","mix"],"Repolarización y causas generales"]];
 /* respuestas correctas pero incompletas: se pide más precisión y no cuentan como error */
-const GENERAL={tav:["tsv"],aa2:["aa"],far:["fa"],fap:["fa","wpw"],fab:["fa","b3"],fvf:["fv"],hkg:["hk"],mpd:["mp"],mpc:["mp"],bif:["brd","hai"],brdi:["brd"],sga:["bri"],tvns:["tv"],dup:["ev"],pol:["ev"],tvb:["tv"],riv:["riva"],ta:["tsv"],hoc:["qt"],api:["mch"],eab:["ea"],tb:["fa","ps"],bsa:["ps"],br2:["bru"]};let busca="";
-const E={modo:"explorar",id:"rsn",cmp:false,ondas:true,son:false,anda:true},caso=id=>ECG.casos.find(c=>c.id===id);
+const GENERAL={tav:["tsv"],aa2:["aa"],far:["fa"],fap:["fa","wpw"],fab:["fa","b3"],fvf:["fv"],hkg:["hk"],mpd:["mp"],mpc:["mp"],bif:["brd","hai"],brdi:["brd"],sga:["bri"],tvns:["tv"],dup:["ev"],pol:["ev"],tvb:["tv"],riv:["riva"],ta:["tsv"],hoc:["qt"],api:["mch"],eab:["ea"],tb:["fa","ps"],bsa:["ps"],br2:["bru"],bia:["ad","ai"],evo:["ia"]};let busca="";
+const E={modo:"teoria",cap:null,id:"rsn",cmp:false,ondas:true,son:false,anda:true},caso=id=>ECG.casos.find(c=>c.id===id);
 const puro=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 const CALMO=matchMedia("(prefers-reduced-motion: reduce)").matches;if(CALMO)E.anda=false;
 const PAPEL="#F3F7EE",TINTA="#07291F",FINA="#DCEADF",GRUESA="#B5D3C1",MARCA="#1B7A55";
@@ -76,33 +80,59 @@ function arma(desde){
 
 /* ---------- pantalla ---------- */
 const bt=(f,v,n,on)=>`<button data-ec="${f}" data-v="${v}" aria-pressed="${on}">${n}</button>`;
-const cabeza=()=>topo("Electrocardiograma","Mirá el trazado, medí los intervalos y reconocé cada ritmo.")+`<div class="ec-top"><div class="seg gr" role="group" aria-label="Modo">${bt("modo","explorar","Explorar",E.modo==="explorar")}${bt("modo","practicar","Practicar",E.modo==="practicar")}</div></div>`;
+const BAJADA={teoria:"Empezá por lo básico, seguí los 9 pasos y después pasá a las enfermedades.",trazados:"Elegí un trazado para verlo en movimiento, medirlo y leer su teoría.",explorar:"",practicar:"Reconocé cada trazado y escribí su nombre."};
+const cabeza=()=>topo("Electrocardiograma",E.cap?"":BAJADA[E.modo])+`<div class="ec-top"><div class="seg gr" role="group" aria-label="Sección">${[["teoria","Teoría"],["trazados","Trazados"],["practicar","Practicar"]].map(([v,n])=>bt("ir",v,n,(E.modo==="explorar"?"trazados":E.modo)===v)).join("")}</div></div>`;
 const NOTA=`<p class="cred au-nota">Los trazados están generados por computadora para estudiar la forma y el momento de cada onda. No son registros de pacientes. Velocidad 25 mm por segundo y 10 mm por milivoltio: cada cuadradito vale 0,04 s y 0,1 mV. El diagnóstico real se hace con las 12 derivaciones y el paciente adelante.</p>`;
 const papel=()=>`<div class="ec-barra"><button class="ec-b" data-ec="anda">${E.anda?"Pausar":"Reproducir"}</button><button class="ec-b" data-ec="son" aria-pressed="${E.son}">Sonido del latido</button>${E.modo==="explorar"?`<button class="ec-b" data-ec="ondas" aria-pressed="${E.ondas}">Nombres de las ondas</button>${E.id==="rsn"?"":`<button class="ec-b" data-ec="cmp" aria-pressed="${E.cmp}">Comparar con lo normal</button>`}`:""}</div>
   <canvas id="ec-tira" role="img"></canvas>${E.cmp&&E.modo==="explorar"&&E.id!=="rsn"?`<p class="ec-t">Ritmo sinusal normal</p><canvas id="ec-nor" role="img" aria-label="Ritmo sinusal normal en las mismas derivaciones"></canvas>`:""}
   <p id="ec-med" aria-live="polite"></p>`;
 const ampl=()=>`<div class="ec-dh"><h2>Detalle</h2><button class="link" data-ec="vivo" id="ec-vivo" hidden>Seguir el trazado</button></div><canvas id="ec-det" role="img" aria-label="Tramo ampliado del trazado"></canvas>`;
 const LEC=["Frecuencia","Ritmo","Onda P","PR","QRS","ST, T y QT"];
-const lectura=()=>`<h2>Lectura en orden</h2><dl class="ec-lec">${caso(E.id).lec.map((v,i)=>`<div><dt>${LEC[i]}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
-const chips=()=>{const q=puro(busca),g=caso(E.id).g,l=ECG.casos.filter(c=>q?[c.n,...c.o].some(n=>(" "+puro(n)).includes(" "+q)):c.g===g);return l.length?l.map(c=>`<button class="ficha" data-ec="id" data-v="${c.id}" aria-pressed="${c.id===E.id}">${esc(c.n)}</button>`).join(""):`<p class="ec-nada">No hay ningún trazado con ese nombre.</p>`};
-function lista(){const g=caso(E.id).g;return`<div class="ec-bus"><input id="ec-q" type="search" placeholder="Buscar entre ${ECG.casos.length} trazados" aria-label="Buscar un trazado" autocomplete="off" spellcheck="false" value="${esc(busca)}"></div><div class="au-gr" role="group" aria-label="Grupos">${ECG.grupos.map(([k,n])=>`<button data-ec="grupo" data-v="${k}" aria-pressed="${!busca&&k===g}">${n}</button>`).join("")}</div><div class="fichas" id="ec-chips" role="group" aria-label="Trazados">${chips()}</div>`}
-function ficha(){const c=caso(E.id);return`<h2>${esc(c.n)}</h2><p class="au-clave">${esc(c.clave)}</p><dl>${[["Por qué se produce",c.porque],[c.id==="rsn"||c.id==="asr"?"Significado":"Causas frecuentes",c.causas],["Qué hacer",c.hacer],["No lo confundas",c.dif]].map(([n,x])=>`<div><dt>${n}</dt><dd>${esc(x)}</dd></div>`).join("")}</dl>`}
-function centra(){$$("#ec-lista [aria-pressed=true]").forEach(b=>{const f=b.parentElement;f.scrollLeft=b.offsetLeft-f.offsetLeft-(f.clientWidth-b.offsetWidth)/2})}
+const PASO=["p1","p1","p5","p5","p7","p8"];
+const lectura=()=>`<h2>Lectura en orden</h2><dl class="ec-lec">${caso(E.id).lec.map((v,i)=>`<div><dt><a href="#ecg/t-${PASO[i]}">${LEC[i]}</a></dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+/* ---------- índices, ficha y capítulos ---------- */
+const grupo=k=>ECG.grupos.find(g=>g[0]===k),deGrupo=k=>ECG.casos.filter(c=>c.g===k),capi=id=>ECG.teoria.find(c=>c.id===id);
+function catalogo(){
+  const q=puro(busca);if(q){const l=ECG.casos.filter(c=>[c.n,...c.o].some(n=>(" "+puro(n)).includes(" "+q)));return l.length?`<div class="ec-tars">${l.map(c=>ECGTEORIA.tarjeta(c.id)).join("")}</div>`:`<p class="ec-nada">No hay ningún trazado con ese nombre.</p>`}
+  return ECG.bloques.map(([n,l])=>`<section class="ec-blo"><h2>${n}</h2><div class="ec-fams">${l.map(k=>{const g=grupo(k),cs=deGrupo(k);return`<article class="cx ec-fam"><canvas class="ec-mini" data-id="${cs[k==="sin"||k==="inf"?0:Math.min(1,cs.length-1)].id}" aria-hidden="true"></canvas><h3>${g[1]}</h3><p>${g[2]}</p><ul>${cs.map(c=>`<li><a href="#ecg/c-${c.id}">${esc(c.n)}</a></li>`).join("")}</ul></article>`}).join("")}</div></section>`).join("")}
+const indice=()=>`<div class="ec-bus"><input id="ec-q" type="search" placeholder="Buscar entre ${ECG.casos.length} trazados" aria-label="Buscar un trazado" autocomplete="off" spellcheck="false" value="${esc(busca)}"></div><div id="ec-cat">${catalogo()}</div>`;
+const temas=()=>ECG.partes.map(([p,t,d])=>`<section class="ec-blo"><h2>${t}</h2><p class="ec-baj">${d}</p><div class="ec-caps">${ECG.teoria.filter(c=>c.p===p).map(c=>`<a class="cx" href="#ecg/t-${c.id}">${c.paso?`<i>${c.paso}</i>`:""}<span><b>${esc(c.corto||c.t)}</b>${esc(c.d)}</span></a>`).join("")}</div></section>`).join("")+`<details class="ec-fue"><summary>Fuentes de la teoría</summary><ul>${ECG.fuentes.map(([t,d])=>`<li>${esc(t)}${d?` <a href="https://doi.org/${d}" target="_blank" rel="noopener">Ver fuente</a>`:""}</li>`).join("")}</ul></details>`;
+/* anterior y siguiente, iguales en trazados y capítulos */
+function vecinos(l,id,pre,nom){const i=l.findIndex(c=>c.id===id),b=(c,t,k)=>c?`<a class="${k}" href="#ecg/${pre}${c.id}"><small>${t}</small>${esc(nom(c))}</a>`:"<span></span>";return`<nav class="ec-vec" aria-label="Anterior y siguiente">${b(l[i-1],"Anterior","a")}${b(l[i+1],"Siguiente","s")}</nav>`}
+function capitulo(){
+  const c=capi(E.cap);
+  return`<p class="ec-miga"><a href="#ecg">Teoría</a><span>${esc(ECG.partes.find(p=>p[0]===c.p)[1])}</span></p><div class="ec-lee"><article class="cx"><h2 class="ec-tit">${esc(c.t)}</h2><p class="ec-baj">${esc(c.d)}</p>${c.s.map(([h,b],i)=>`<section id="ec-s${i}"><h3>${esc(h)}</h3>${b.map(ECGTEORIA.bloque).join("")}</section>`).join("")}</article>
+  <aside class="cx"><h2>En este capítulo</h2><ol>${c.s.map(([h],i)=>`<li><button data-ec="baja" data-v="${i}">${esc(h)}</button></li>`).join("")}</ol></aside></div>${vecinos(ECG.teoria,c.id,"t-",x=>x.t)}`}
+/* si "No lo confundas" empieza con el nombre de otro trazado, se puede abrir */
+const parecido=c=>{const n=puro(c.dif.split(":")[0]);return ECG.casos.find(x=>x!==c&&[x.n,...x.o].some(o=>puro(o)===n))};
+const familia=()=>{const c=caso(E.id),g=grupo(c.g);return`<div class="ec-cab"><p class="ec-miga"><a href="#ecg/trazados">Trazados</a><span>${g[1]}</span></p><a class="ec-irt" href="#ecg/t-${g[3]}">Teoría: ${esc(capi(g[3]).t)}</a></div><div class="fichas" id="ec-chips" role="group" aria-label="${g[1]}">${deGrupo(c.g).map(x=>bt("ir","c-"+x.id,esc(x.n),x===c).replace("<button","<button class=\"ficha\"")).join("")}</div>`};
+const titulo=()=>{const c=caso(E.id);return`<h2 class="ec-tit">${esc(c.n)}</h2><p class="au-clave">${esc(c.clave)}</p>`};
+function ficha(){const c=caso(E.id),v=parecido(c),d=(n,x,m="")=>`<div><dt>${n}</dt><dd>${esc(x)}${m}</dd></div>`;
+  return`<h2>Teoría</h2><div class="ec-teo"><section><h3>Criterios</h3><ul>${c.crit.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section><dl>${d("Por qué se produce",c.porque)}${d(c.id==="rsn"||c.id==="asr"?"Significado":"Causas frecuentes",c.causas)}</dl><dl>${d("En el paciente",c.clin)}${d("Qué hacer",c.hacer)}${d("No lo confundas",c.dif,v?` <a href="#ecg/c-${v.id}">Ver ese trazado</a>`:"")}</dl></div>`}
+function centra(){const b=$("#ec-chips [aria-pressed=true]");if(b){const f=b.parentElement;f.scrollLeft=b.offsetLeft-f.offsetLeft-(f.clientWidth-b.offsetWidth)/2}}
+/* derivación que mejor muestra el hallazgo; si no está acá, la primera del trazado */
+const MUESTRA={hai:"DIII",iv:"V4R",sga:"V6",br2:"V2",wpw:"DII"};
+/* muestras quietas: tarjetas (4 s) y latidos sueltos de la teoría */
+function lienzoDe(cv){const r=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;cv.width=Math.round(W*r);cv.height=Math.round(H*r);const x=cv.getContext("2d");x.scale(r,r);x.lineJoin="round";x.strokeStyle=TINTA;return[x,W,H]}
+function muestras(){
+  $$(".ec-mini").forEach(cv=>{const[x,W,H]=lienzoDe(cv);if(!W)return;const id=cv.dataset.id,s=TRAZOS.traza(id,MUESTRA[id]||TRAZOS.der(id)[0]),px=W/3.6;let a=.3,b=.3;for(let i=0;i<3.6*s.sr;i++){a=Math.max(a,s.y[i]);b=Math.max(b,-s.y[i])}const mv=Math.min(px*.4,(H-14)/(a+b)),base=(H-(a+b)*mv)/2+a*mv;cuadros(x,0,0,W,H,px,base);x.strokeStyle=TINTA;x.lineWidth=1.6;linea(x,s,0,3.6,0,base,px,mv)});
+  $$(".ec-lat").forEach(cv=>{const[x,W,H]=lienzoDe(cv);if(!W)return;const s=TRAZOS.forma(JSON.parse(cv.dataset.o)),px=W/.95,mv=px*.4,base=H*.67;cuadros(x,0,0,W,H,px,base);x.strokeStyle=TINTA;x.lineWidth=2;linea(x,s,.1,1.05,0,base,px,mv)})}
 function pinta(){
-  A=B=null;if(E.modo==="practicar"&&(!P.c||P.fase==="fin")){$("#tela").innerHTML=cabeza()+(P.fase==="fin"?final():inicioP())+NOTA;return}
+  A=B=null;const tela=h=>{$("#tela").innerHTML=cabeza()+h};
+  if(E.modo==="teoria"){tela(E.cap?capitulo():temas());return muestras()}
+  if(E.modo==="trazados"){tela(indice()+NOTA);return muestras()}
+  if(E.modo==="practicar"&&(!P.c||P.fase==="fin"))return tela((P.fase==="fin"?final():inicioP())+NOTA);
   const pr=E.modo==="practicar";
-  $("#tela").innerHTML=cabeza()+`<div class="ec${pr?" pr":""}">${pr?"":`<section class="cx au-c ec-ancho" id="ec-lista">${lista()}</section>`}<section class="cx ec-ancho" id="ec-papel">${papel()}</section>${pr?`<section class="cx ec-preg" id="ec-preg">${pregunta()}</section>`:""}<section class="cx" id="ec-ampl">${ampl()}</section>${pr?"":`<section class="cx" id="ec-lect">${lectura()}</section><article class="cx au-d ec-ancho" id="ec-ficha">${ficha()}</article>`}</div>`+NOTA;
+  tela((pr?"":familia())+`<div class="ec${pr?" pr":""}"><section class="cx ec-ancho">${pr?"":titulo()}<div id="ec-papel">${papel()}</div></section>${pr?`<section class="cx ec-preg" id="ec-preg">${pregunta()}</section>`:`<section class="cx" id="ec-lect">${lectura()}</section>`}<section class="cx" id="ec-ampl">${ampl()}</section>${pr?"":`<article class="cx ec-ancho" id="ec-ficha">${ficha()}</article>`}</div>`+(pr?"":vecinos(ECG.casos,E.id,"c-",c=>c.n))+NOTA);
   arma(true);if(pr)foco();else centra()}
 function medida(){
   const p=$("#ec-med"),v=$("#ec-vivo");if(!p)return;if(v)v.hidden=!fijo||!E.anda;
   if(!med){p.textContent="Tocá un latido para ampliarlo. Arrastrá sobre el trazado para medir.";return}
   const d=Math.abs(med.b-med.a);p.innerHTML=`<b>${num(d)} s</b> (${Math.round(d*1000)} ms), ${num(d/.04,1)} cuadraditos.${d>=.24?` Si es de R a R, son ${Math.round(60/d)} por minuto.`:""}`}
-function elige(id){E.id=id;$("#ec-lista").innerHTML=lista();$("#ec-papel").innerHTML=papel();$("#ec-lect").innerHTML=lectura();$("#ec-ficha").innerHTML=ficha();arma(true);centra()}
 const vuelve=s=>$(s)?.focus({preventScroll:true});
 function hacer(f,v){
-  if(f==="modo"){if(E.modo===v)return;E.modo=v;P.c=null;P.fase="";return pinta()}
-  if(f==="id"){elige(v);return vuelve(`#ec-lista [data-v="${v}"]`)}
-  if(f==="grupo"){busca="";elige(ECG.casos.find(c=>c.g===v).id);return vuelve(`#ec-lista [data-v="${v}"]`)}
+  if(f==="ir"){const h=v==="teoria"?"ecg":"ecg/"+v;if(location.hash==="#"+h){if(v==="practicar"&&P.fase){P.c=null;P.fase="";pinta()}return}location.hash=h;return}
+  if(f==="baja"){const s=$("#ec-s"+v);s.scrollIntoView({behavior:CALMO?"auto":"smooth",block:"start"});s.tabIndex=-1;return s.focus({preventScroll:true})}
   if(f==="anda"){E.anda=!E.anda;$("[data-ec=anda]").textContent=E.anda?"Pausar":"Reproducir";if(E.anda)fijo=null;corre();detalle();return medida()}
   if(f==="son"){E.son=!E.son;if(E.son){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{E.son=false}if(!E.anda)hacer("anda")}return $("[data-ec=son]").setAttribute("aria-pressed",E.son)}
   if(f==="ondas"){E.ondas=!E.ondas;$("[data-ec=ondas]").setAttribute("aria-pressed",E.ondas);return detalle()}
@@ -110,13 +140,13 @@ function hacer(f,v){
   if(f==="vivo"){fijo=null;med=null;detalle();medida();return vuelve("[data-ec=anda]")}
   if(f==="serie")return empieza(SERIES[+v][2],SERIES[+v][0]);if(f==="otra")return empieza(P.serie,P.nombre);
   if(f==="series"||f==="sale"){P.c=null;P.fase="";return pinta()}
-  if(f==="ver"){busca="";E.modo="explorar";E.id=v;P.c=null;P.fase="";pinta();return scrollTo(0,0)}
+  if(f==="ver")return void(location.hash="ecg/c-"+v);
   if(f==="sigue")return sigue();if(f==="nose")return nose()}
 
 /* ---------- práctica: copiar, con ayuda, de memoria ---------- */
 const P={serie:[],nombre:"",fila:[],i:0,c:null,ronda:0,fase:"",fallos:0,nota:{},repaso:new Set()},RONDAS=["Copiá el nombre","Completá con ayuda","Sin ayuda"];
 const mezcla=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const inicioP=()=>`<div class="au-ser">${SERIES.map(([n,d,l],i)=>`<button class="cx" data-ec="serie" data-v="${i}"><b>${n}</b><span>${d}</span><small>${l.length} trazados, 3 rondas</small></button>`).join("")}</div>`;
+const inicioP=()=>[...new Set(SERIES.map(s=>s[3]))].map(b=>`<section class="ec-blo"><h2>${b}</h2><div class="au-ser">${SERIES.map(([n,d,l,g],i)=>g===b?`<button class="cx" data-ec="serie" data-v="${i}"><b>${n}</b><span>${d}</span><small>${l.length} trazados, 3 rondas</small></button>`:"").join("")}</div></section>`).join("");
 function empieza(l,n){
   const fila=[];for(const r of[0,1,2]){const m=mezcla(l);/* que no se repita el mismo al cambiar de ronda */if(fila.length&&fila[fila.length-1][0]===m[0])m.push(m.shift());m.forEach(id=>fila.push([id,r]))}
   Object.assign(P,{serie:l,nombre:n,fila,i:0,c:null,nota:Object.fromEntries(l.map(id=>[id,0])),repaso:new Set()});pone()}
@@ -154,7 +184,7 @@ function final(){
 const T=$("#tela");
 T.addEventListener("click",e=>{const b=e.target.closest("[data-ec]");if(b)hacer(b.dataset.ec,b.dataset.v)});
 T.addEventListener("submit",e=>{if(e.target.id==="ec-form"){e.preventDefault();responde()}});
-T.addEventListener("input",e=>{if(e.target.id==="ec-resp")fantasma();if(e.target.id==="ec-q"){busca=e.target.value;$("#ec-chips").innerHTML=chips();$$("#ec-lista .au-gr button").forEach(b=>b.setAttribute("aria-pressed",!puro(busca)&&b.dataset.v===caso(E.id).g))}});
+T.addEventListener("input",e=>{if(e.target.id==="ec-resp")fantasma();if(e.target.id==="ec-q"){busca=e.target.value;$("#ec-cat").innerHTML=catalogo();muestras()}});
 /* el teclado dibujado muestra la tecla que se aprieta */
 T.addEventListener("keydown",e=>{if(e.target.id!=="ec-resp"||e.key.length>1)return;const k=$(`.ec-tec [data-k="${CSS.escape(puro(e.key)&&e.key.toLowerCase()!=="ñ"?puro(e.key):e.key.toLowerCase())}"]`);if(!k)return;k.classList.add("on");setTimeout(()=>k.classList.remove("on"),160)});
 /* tocar amplía, arrastrar mide */
@@ -165,10 +195,18 @@ T.addEventListener("pointerdown",e=>{if(e.button||!/^ec-(tira|det)$/.test(e.targ
 addEventListener("pointermove",e=>{if(!arr||(!arr.mov&&Math.abs(e.clientX-arr.x)<6))return;arr.mov=true;const d=donde(arr.cv,e,arr.s);med={s:arr.s,a:arr.a,b:d.q};if(arr.cv.id==="ec-tira")fijo={s:arr.s,c:(med.a+med.b)/2};detalle();if(!E.anda)dibuja(A,null);medida()});
 addEventListener("pointerup",()=>{if(!arr)return;if(!arr.mov){med=null;fijo={s:arr.s,c:arr.a};detalle();if(!E.anda)dibuja(A,null);medida()}arr=null});
 addEventListener("pointercancel",()=>{arr=null});
-let anc=0;addEventListener("resize",()=>{const w=$("#ec-tira")?.clientWidth;if(w&&w!==anc){anc=w;fijo=med=null;arma()}});
+let anc=0,ancV=0;addEventListener("resize",()=>{if(innerWidth!==ancV){ancV=innerWidth;muestras()}const w=$("#ec-tira")?.clientWidth;if(w&&w!==anc){anc=w;fijo=med=null;arma()}});
 document.fonts?.ready.then(()=>arma());
-window.__ec={E,P,SERIES,puro,hacer,get med(){return med},get t(){return t}};
-return()=>{if($(".ec-top"))return;/* un dato nuevo del banco no debe borrar lo que se está escribiendo */if(!window.ECG){$("#tela").innerHTML=topo("Electrocardiograma","No pude abrir esta sección. Recargá la página en un momento.");return}pinta()};
+window.__ec={E,P,SERIES,GENERAL,puro,hacer,get med(){return med},get t(){return t}};
+/* la dirección manda: #ecg (teoría), #ecg/t-capítulo, #ecg/trazados, #ecg/c-trazado y #ecg/practicar */
+let puesta=null;
+return()=>{
+  if(!window.ECG?.teoria){$("#tela").innerHTML=topo("Electrocardiograma","No pude abrir esta sección. Recargá la página en un momento.");return}
+  const s=location.hash.split("/")[1]||"";
+  /* un dato nuevo del banco no debe borrar lo que se está escribiendo */if(s===puesta&&$(".ec-top"))return;
+  puesta=s;P.c=null;P.fase="";E.cap=null;fijo=med=null;
+  if(s.startsWith("c-")&&caso(s.slice(2))){E.modo="explorar";E.id=s.slice(2)}else if(s==="trazados"||s==="practicar")E.modo=s;else{E.modo="teoria";if(s.startsWith("t-")&&capi(s.slice(2)))E.cap=s.slice(2)}
+  pinta()};
 })();
 /* app.js pinta la primera pantalla antes de que llegue este archivo */
 if(location.hash.startsWith("#ecg"))mostra(false);

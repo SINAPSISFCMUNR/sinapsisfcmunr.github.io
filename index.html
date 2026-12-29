@@ -77,6 +77,10 @@ section{padding-bottom:clamp(64px,9vw,96px)}
 .prow b{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:1.7rem;letter-spacing:-.02em;line-height:1;text-align:right;white-space:nowrap}
 .prow b small{display:block;font-family:Inter,sans-serif;font-weight:600;font-size:12px;letter-spacing:0;margin-top:6px;opacity:.75}
 .plan:not(.best) .prow b small{display:inline;margin-left:2px}
+.ars{display:block;font-family:Inter,sans-serif;font-style:normal;font-weight:700;font-size:15px;letter-spacing:0;line-height:1.2;margin-top:6px;color:var(--lime)}
+.plan.best .ars{color:var(--bg)}
+.prow b small .ars{font-size:14px;margin-top:3px}
+.pcamb{margin:0;font-size:14px;color:var(--soft)}
 .pfeat{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:15px;font-weight:500}
 .pfeat li{display:flex;gap:10px;align-items:baseline}
 .pfeat li::before{content:"✓";font-weight:800;color:var(--bg)}
@@ -409,8 +413,8 @@ footer{padding:24px 0 96px;border-top:1px solid var(--panel);font-size:14px;colo
 <div class="plan">
 <div class="pname">Plan mensual</div>
 <div class="pnote">Sin garantía · pagás mes a mes</div>
-<div class="prow"><span>1 encuentro por semana</span><b>R$250<small>/mes</small></b></div>
-<div class="prow"><span>2 encuentros por semana</span><b>R$350<small>/mes</small></b></div>
+<div class="prow"><span>1 encuentro por semana</span><b>R$250<small>/mes</small><i class="ars" data-r="250"></i></b></div>
+<div class="prow"><span>2 encuentros por semana</span><b>R$350<small>/mes</small><i class="ars" data-r="350"></i></b></div>
 <ul class="pfeat">
 <li><b>Primera clase gratis y sin compromiso</b></li>
 <li>Cronograma con checklist</li>
@@ -421,8 +425,8 @@ footer{padding:24px 0 96px;border-top:1px solid var(--panel);font-size:14px;colo
 <div class="pbadge">Recomendado</div>
 <div class="pname">Paquete 6 meses</div>
 <div class="pnote">Con garantía · de contado o en 6 cuotas</div>
-<div class="prow"><span>1 encuentro por semana</span><b>6× R$280<small>o R$1.500 de contado</small></b></div>
-<div class="prow"><span>2 encuentros por semana</span><b>6× R$390<small>o R$2.100 de contado</small></b></div>
+<div class="prow"><span>1 encuentro por semana</span><b>6× R$280<i class="ars" data-r="280" data-n="6× "></i><small>o R$1.500 de contado<i class="ars" data-r="1500"></i></small></b></div>
+<div class="prow"><span>2 encuentros por semana</span><b>6× R$390<i class="ars" data-r="390" data-n="6× "></i><small>o R$2.100 de contado<i class="ars" data-r="2100"></i></small></b></div>
 <ul class="pfeat">
 <li><b>Primera clase gratis y sin compromiso</b></li>
 <li>Encuentros por Google Meet</li>
@@ -436,8 +440,20 @@ footer{padding:24px 0 96px;border-top:1px solid var(--panel);font-size:14px;colo
 <a class="btn dark" href="#reservar">Quiero postularme →</a>
 </div>
 </div>
+<p class="pcamb" id="pcamb"></p>
 <a class="pcond" href="terminos.html">Garantía sujeta a condiciones · Ver términos →</a>
 </section>
+<script>
+(function(){
+/* PRECIOS EN PESOS: para actualizarlos, cambiá solo estos dos valores. */
+var CAMBIO=305;           /* pesos por 1 real */
+var FECHA='28/12/2026';   /* día de esa cotización */
+document.querySelectorAll('.ars').forEach(function(e){
+var n=Math.round(e.dataset.r*CAMBIO/50)*50; /* redondeo a $50 */
+e.textContent=(e.dataset.n||'')+'$'+String(n).replace(/\B(?=(\d{3})+$)/g,'.')+' pesos';});
+document.getElementById('pcamb').textContent='Valores en pesos argentinos calculados a $'+String(CAMBIO).replace('.',',')+' por real ('+FECHA+'). Pueden cambiar con la cotización.';
+})();
+</script>
 <section id="faq" class="stack">
 <h2 class="title" data-k="faq_t">Preguntas frecuentes</h2>
 <div class="faqs">

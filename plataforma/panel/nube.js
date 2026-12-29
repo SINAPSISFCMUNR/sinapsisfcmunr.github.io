@@ -73,11 +73,13 @@
     meet:async u=>{soloLee();bien(await sb.from("contenidos").upsert({clave:"MESA",valor:{meet:u}},{onConflict:"clave"}))}};
 
   /* el contenido de la mentoría no está en el sitio: el banco lo entrega solo a quien tiene acceso */
-  let filas;try{filas=bien(await sb.from("contenidos").select("clave,valor"))}catch{filas=[]}
+  let filas;try{filas=bien(await sb.from("contenidos").select("clave,valor").in("clave",["AREAS","CARTOES","LICOES","PERGUNTAS","GUIA","AUSCULTA","ECG","DICCIONARIO","SEMIO","MESA","RES"]))}catch{filas=[]}
   const PIEZAS=["AREAS","CARTOES","LICOES","PERGUNTAS","GUIA"],hay=new Map(filas.map(f=>[f.clave,f.valor]));document.body.hidden=false;
   if(PIEZAS.some(k=>!hay.has(k))){document.querySelector("#tela").textContent="No pude abrir el contenido. Recargá la página en un momento.";return}
   for(const k of PIEZAS)window[k]=hay.get(k);window.AUSCULTA=hay.get("AUSCULTA");window.ECG=hay.get("ECG");window.DICCIONARIO=hay.get("DICCIONARIO");window.SEMIO=hay.get("SEMIO");
   window.MESA=hay.get("MESA");
+  /* resúmenes: RES dice qué temas tienen; el texto de cada UP se pide recién al abrirla */
+  window.RESINDICE=hay.get("RES");window.TEXTOS=async k=>bien(await sb.from("contenidos").select("valor").eq("clave",k).single()).valor;
   if(!mira)sb.rpc("marca_ingreso").then(()=>{},()=>{});
-  cargaScripts("purify.min.js","resumos.js","mazos/importar.js","mazos/mazos.js","calendario/mesas.js","app.js","calendario/calendario.js","ausculta/sonidos.js","ausculta/ausculta.js","ecg/trazos.js","ecg/teoria.js","ecg/ecg.js","dic/dic.js","semiotecnia/cuerpo.js","semiotecnia/maniobras.js","semiotecnia/semiotecnia.js","mesa/mesa.js");
+  cargaScripts("purify.min.js","resumos.js","mazos/importar.js","mazos/mazos.js","calendario/mesas.js","resumenes/laminas/puntos.js","resumenes/simuladores.js","resumenes/lector.js","app.js","calendario/calendario.js","ausculta/sonidos.js","ausculta/ausculta.js","ecg/trazos.js","ecg/teoria.js","ecg/ecg.js","dic/dic.js","semiotecnia/cuerpo.js","semiotecnia/maniobras.js","semiotecnia/semiotecnia.js","mesa/mesa.js");
 })().catch(()=>{});

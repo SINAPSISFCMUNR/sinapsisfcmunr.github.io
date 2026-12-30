@@ -83,7 +83,7 @@ const respondidas=()=>PERGUNTAS.map((q,i)=>[q,S.resp[i]]).filter(x=>x[1]!=null);
 const acertos=()=>respondidas().filter(([q,r])=>r===q.c).length;
 const seguidos=()=>{let n=0,i=S.dias[dia()]?0:1;while(S.dias[dia(mais(-i))]){n++;i++}return n};
 function numeros(){
-  const t=totais(),q=respondidas().length;$("#vital").textContent=t.p+"%";
+  const q=respondidas().length;
   $("#n-flashcards").textContent=MZ.hoy()||"";
   $("#n-perguntas").textContent=q+"/"+PERGUNTAS.length;
 }
@@ -100,7 +100,7 @@ function inicio(){
   const h=new Date(),t=totais(),r=respondidas().length,pd=MZ.hoy(),and=UPS.filter(u=>feitos(u.id)&&!completa(u.id)).length;
   const vv=UPS.filter(u=>quantos(u.id)&&!completa(u.id)),prox=vv.find(u=>feitos(u.id))||vv[0],seg=mais(-((h.getDay()+6)%7),h);
   const passo=prox&&lista(prox.id).i.find(x=>!x.f)?.t,sg=seguidos();
-  $("#tela").innerHTML=`<header class="topo"><h1>${MIRA?`Panel de <span>${esc(CUENTA.nombre)}</span>`:`<span id="oi">${saudacao()}</span>, ${TRATO}`}</h1><p>${MIRA?(CUENTA.ultimo_ingreso?"Último ingreso: "+new Date(CUENTA.ultimo_ingreso).toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"})+".":"Todavía no ingresó."):h.toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"})+". "+(pd?`Tenés ${pl(pd,"flashcard","flashcards")} para repasar hoy.`:"Las flashcards de hoy están al día.")}</p>${MIRA?"":`<p class="cuenta">${esc(CUENTA.nombre)}${CUENTA.role==="admin"?`<a href="../#alunos">Mis alumnos</a>`:""}<button type="button" id="salir">Salir</button></p>`}</header>
+  $("#tela").innerHTML=`<header class="topo"><h1>${MIRA?`Panel de <span>${esc(CUENTA.nombre)}</span>`:`<span id="oi">${saudacao()}</span>, ${TRATO}`}</h1><p>${MIRA?(CUENTA.ultimo_ingreso?"Último ingreso: "+new Date(CUENTA.ultimo_ingreso).toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"})+".":"Todavía no ingresó."):h.toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"})+". "+(pd?`Tenés ${pl(pd,"flashcard","flashcards")} para repasar hoy.`:"Las flashcards de hoy están al día.")}</p>${MIRA?"":`<p class="cuenta">${esc(CUENTA.nombre)}${CUENTA.role==="admin"?`<a href="../#alunos">Mis alumnos</a>`:""}</p>`}</header>
   <div class="g1"><section class="cd" id="cd" aria-label="Cuenta regresiva"></section>
   <section class="cx cal" aria-label="Agenda"><div class="hoje"><b>${h.getDate()}</b><span><strong>${h.toLocaleDateString("es-AR",{month:"long"})}</strong>${h.getFullYear()}</span></div>
    <div class="sem">${[0,1,2,3,4,5,6].map(i=>{const d=mais(i,seg),k=dia(d);return`<div class="${k===dia()?"ho":""} ${S.dias[k]?"fez":""}" ${S.dias[k]?'title="Día con estudio"':""}>${"LMMJVSD"[i]}<b>${d.getDate()}</b><i></i></div>`}).join("")}</div>
@@ -304,10 +304,10 @@ let salirIgual=false;
 addEventListener("click",async e=>{
   const b=e.target.closest("#salir");if(!b||b.disabled)return;
   if(!salirIgual){
-    b.disabled=true;b.textContent="Guardando";gravaAberto?.();
+    const tx=$("span",b);b.disabled=true;tx.lang="es";tx.textContent="Guardando";gravaAberto?.();
     for(let i=0;i<20&&(!docs||falta()||fotosFaltan());i++){envia();enviaResumos();subeFaltantes();await new Promise(r=>setTimeout(r,400))}
     b.disabled=false;
-    if(!docs||falta()||fotosFaltan()){salirIgual=true;b.textContent="Salir igual";b.insertAdjacentHTML("beforebegin","<span role=\"alert\">Todavía hay cambios sin subir a tu cuenta. Quedan en este navegador hasta que vuelvas a ingresar acá.</span>");return}
+    if(!docs||falta()||fotosFaltan()){salirIgual=true;tx.textContent="Salir igual";b.insertAdjacentHTML("beforebegin","<p class=\"sal-av\" role=\"alert\">Todavía hay cambios sin subir a tu cuenta. Quedan en este navegador hasta que vuelvas a ingresar acá.</p>");if($("#otras").offsetWidth)otras(true);return}
     localStorage.removeItem(CH);localStorage.removeItem(FALTA);await borraLocal();
   }
   sujos.clear();resSujos.clear();CUENTA.salir();

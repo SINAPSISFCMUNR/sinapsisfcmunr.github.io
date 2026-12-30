@@ -84,7 +84,7 @@ function opciones(c){const cerca=mezcla(casos.filter(x=>x.g===c.g&&x!==c));retur
 function empieza(g,l){
   const b=l||mezcla(casos.filter(c=>!g||c.g===g)).slice(0,CANT).map(c=>c.id);let v=0;
   P.g=g;P.fila=b.map((id,n)=>{const r=!l&&n%3===2&&SE_VE.includes(id);return r?{id,tipo:"r",pos:v++%2?Math.random()<.5:false,o:["1","0"]}:{id,tipo:"n",pos:true,o:opciones(caso(id))}});
-  P.i=0;P.mal=[];P.dada=-1;P.fase="pide";E.i=0;E.anda=true;pinta();scrollTo(0,0);$("#se-preg")?.focus({preventScroll:true})}
+  P.i=0;P.mal=[];P.dada=-1;P.fase="pide";E.i=0;E.anda=true;pinta();RUEDA().scrollTop=0;$("#se-preg")?.focus({preventScroll:true})}
 const inicio=()=>`<div class="au-ser">${[["","De todo un poco"],...S.grupos].map(([g,n])=>{const x=Math.min(CANT,casos.filter(c=>!g||c.g===g).length);return`<button class="cx" data-se="tema" data-v="${g}"><b>${esc(n)}</b><small>${x} preguntas mirando la animación</small></button>`}).join("")}</div>`;
 const buena=q=>q.tipo==="r"?(q.pos?"1":"0"):q.id,nombre=(q,x)=>q.tipo==="r"?(x==="1"?"Signo positivo":"Respuesta normal"):caso(x).n;
 function pregunta(){
@@ -102,16 +102,16 @@ function hacer(f,v){
   if(f==="modo"){if(E.modo===v&&v!=="practicar")return;E.modo=v;E.busca="";P.fase="";E.i=0;pinta();return $(`[data-se=modo][data-v="${v}"]`).focus({preventScroll:true})}
   if(f==="grupo"){abre(casos.find(c=>c.g===v).id);return $(`[data-se=grupo][data-v="${v}"]`).focus({preventScroll:true})}
   if(f==="id"){abre(v);const r=$("#se-esc").getBoundingClientRect();/* que la escena quede a la vista */if(r.top>innerHeight*.45||r.top<0)$("#se-esc").scrollIntoView({block:"start",behavior:CALMO.matches?"auto":"smooth"});return $(`[data-se=id][data-v="${v}"]`)?.focus({preventScroll:true})}
-  if(f==="ver"){E.modo="explorar";E.id=v;E.i=0;P.fase="";pinta();return scrollTo(0,0)}
+  if(f==="ver"){E.modo="explorar";E.id=v;E.i=0;P.fase="";pinta();return RUEDA().scrollTop=0}
   if(f==="pos"){const p=v==="1";if(p===E.pos)return;E.pos=p;$$("[data-se=pos]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));/* la diferencia se ve en el último paso */return va(pasos()-1)}
   if(f==="paso")return va(+v);
   if(f==="play"){if(!E.anda&&E.i===pasos()-1&&t>dura()){va(0);return anda(true)}return anda(!E.anda)}
   if(f==="centra"){if(C){C.centra();dibuja()}return}
   if(f==="son"){E.son=!E.son;$("#se-son").setAttribute("aria-pressed",E.son);if(E.son)try{ac||=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}return}
   if(f==="tema")return empieza(v);if(f==="otra")return empieza(P.g);if(f==="fallos")return empieza(P.g,P.mal);
-  if(f==="sale"){P.fase="";E.i=0;pinta();return scrollTo(0,0)}
+  if(f==="sale"){P.fase="";E.i=0;pinta();return RUEDA().scrollTop=0}
   if(f==="op"&&P.fase==="pide"){const q=P.fila[P.i];P.dada=+v;P.fase="ve";if(q.o[P.dada]!==buena(q))P.mal.push(q.id);$("#se-p").innerHTML=pregunta();dibuja();return $("[data-se=sigue]").focus()}
-  if(f==="sigue"){P.dada=-1;if(++P.i>=P.fila.length){P.fase="fin";pinta()}else{P.fase="pide";E.i=0;$("#se-p").innerHTML=pregunta();textoPaso();reinicia()}scrollTo(0,0);$("#se-preg").focus({preventScroll:true})}}
+  if(f==="sigue"){P.dada=-1;if(++P.i>=P.fila.length){P.fase="fin";pinta()}else{P.fase="pide";E.i=0;$("#se-p").innerHTML=pregunta();textoPaso();reinicia()}RUEDA().scrollTop=0;$("#se-preg").focus({preventScroll:true})}}
 const T=$("#tela");
 T.addEventListener("click",e=>{const b=e.target.closest("[data-se]");if(b)hacer(b.dataset.se,b.dataset.v)});
 T.addEventListener("input",e=>{if(e.target.id==="se-q"){E.busca=e.target.value;$("#se-l").innerHTML=lista()}});

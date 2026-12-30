@@ -188,7 +188,7 @@ function montaEditor(r){
     if(e.target.tagName!=="IMG"||e.pointerType==="touch")return; // no toque, mover é pela barra, para não travar a rolagem
     const img=e.target,x0=e.clientX,y0=e.clientY;let g=null,v=null,cx=x0,cy=y0,q=0;
     const desenha=()=>{q=requestAnimationFrame(desenha);if(!g)return;
-      const vel=cy<110?cy-110:cy>innerHeight-90?cy-innerHeight+90:0;if(vel)scrollBy(0,vel/6);
+      const vel=cy<110?cy-110:cy>innerHeight-90?cy-innerHeight+90:0;if(vel)RUEDA().scrollBy(0,vel/6);
       g.style.transform=`translate(${cx+12}px,${cy+12}px)`;v=vaga(f,cx,cy);const b=folha.getBoundingClientRect();
       mira.style.cssText=`left:${v.x-b.left}px;top:${v.y-b.top}px;width:${v.w}px`};
     const mv=n=>{cx=n.clientX;cy=n.clientY;if(!g&&Math.hypot(cx-x0,cy-y0)>5){g=img.cloneNode();g.className="fantasma";g.removeAttribute("tabindex");document.body.append(g);mira.hidden=false;escolhe(f);f.classList.add("indo");document.body.classList.add("levando");q=requestAnimationFrame(desenha)}};

@@ -74,9 +74,9 @@ async function leer(u,m,tema){
 function salta(art,id){const h=art.querySelector("#c-"+CSS.escape(id));if(!h)return;h.tabIndex=-1;h.scrollIntoView({behavior:"auto"});h.focus({preventScroll:true})}
 /* marca en el índice el capítulo que se está leyendo */
 const actual=art=>{let a=null;for(const h of art.querySelectorAll(".rs-cap>h2")){if(a&&h.getBoundingClientRect().top>innerHeight*.35)break;a=h}return a?.id.slice(2)};
-function sigue(art){let p=0;const ve=()=>{p=0;if(!art.isConnected){removeEventListener("scroll",on);return}const id=actual(art);art.querySelector(".rs-ir select").value=id;
+function sigue(art){let p=0;const ve=()=>{p=0;if(!art.isConnected){removeEventListener("scroll",on,true);return}const id=actual(art);art.querySelector(".rs-ir select").value=id;
     art.querySelectorAll(".rs-in button").forEach(b=>{const s=b.dataset.v===id;if(s===b.hasAttribute("aria-current"))return;if(s){b.setAttribute("aria-current","true");const n=b.parentElement;if(b.offsetTop<n.scrollTop||b.offsetTop+b.offsetHeight>n.scrollTop+n.clientHeight)n.scrollTop=b.offsetTop-n.clientHeight/2}else b.removeAttribute("aria-current")})},on=()=>{p||=requestAnimationFrame(ve)};
-  addEventListener("scroll",on,{passive:true});ve()}
+  addEventListener("scroll",on,{passive:true,capture:true});ve()}
 function toca(e,art,u,m){
   const celda=e.target.closest(".rs-tb.tapada td");if(celda){celda.classList.toggle("ve");return}
   const b=e.target.closest("[data-rs]");if(!b)return;const av=x=>{art.querySelector(".rs-av").innerHTML=x},q=b.dataset.rs;

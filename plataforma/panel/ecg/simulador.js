@@ -116,7 +116,7 @@ function pinta(){
   monta();dibuja();document.fonts?.status==="loading"&&document.fonts.ready.then(()=>{fondo=null;dibuja()})}
 function dibuja(){if(!raiz?.isConnected)return;if(S.parte==="impulso"){reloj();if(S.ver==="doce")minis();papel()}else if(S.parte==="arterias"){grande();minis()}else unaDer()}
 /* cambia solo la parte que hace falta sin perder el foco */
-function re(sel){const y=scrollY;pinta();scrollTo(0,y);if(sel)$(sel,raiz)?.focus({preventScroll:true})}
+function re(sel){const y=RUEDA().scrollTop;pinta();RUEDA().scrollTop=y;if(sel)$(sel,raiz)?.focus({preventScroll:true})}
 const dire=()=>{const s=S.parte==="impulso"?"sim-"+S.id:S.parte==="arterias"?"arterias"+(S.ocl?"-"+S.ocl:""):"electrodos-"+S.el;if(location.hash!=="#ecg/"+s)history.replaceState(history.state,"","#ecg/"+s);fija(s)};
 
 /* ---------- corazón ---------- */

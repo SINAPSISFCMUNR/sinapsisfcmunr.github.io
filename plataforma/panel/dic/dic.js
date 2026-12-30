@@ -67,7 +67,7 @@ function opciones(x){
   return mezcla([x,...l])}
 const nombreTema=t=>t===""?"Todos los temas":t==="sig"?"Siglas":TIPOS.find(x=>x[0]===t)?.[1]||grupo(t);
 const temas=()=>`<div class="au-ser">${[["","De todo un poco"],...D.grupos,...TIPOS,["sig","Siglas"]].map(([k,n])=>`<button class="cx" data-dc="tema" data-v="${k}"><b>${esc(n)}</b><small>${k===""?"Diez términos al azar":pl(banco(k).length,TIPOS.some(t=>t[0]===k)?"pieza":k==="sig"?"sigla":"término",TIPOS.some(t=>t[0]===k)?"piezas":k==="sig"?"siglas":"términos")}</small></button>`).join("")}</div>`;
-function empieza(tema,l){P.tema=tema;P.fila=mezcla(l||banco(tema)).slice(0,CANT).map(x=>({x,o:opciones(x)}));P.i=0;P.mal=[];P.fase="pide";P.dada=-1;pinta();scrollTo(0,0);enfoca("#dc-preg")}
+function empieza(tema,l){P.tema=tema;P.fila=mezcla(l||banco(tema)).slice(0,CANT).map(x=>({x,o:opciones(x)}));P.i=0;P.mal=[];P.fase="pide";P.dada=-1;pinta();RUEDA().scrollTop=0;enfoca("#dc-preg")}
 /* si falló, primero qué era lo que eligió y aparte el dato de la respuesta correcta */
 const explica=(x,dada,ok)=>deTermino(x)?(ok?"":`${esc(dada.n)}: ${esc(dada.d)}<br><br>`)+esc([(ok||!x.x&&!x.e?"":x.n+". ")+(x.x||""),x.e&&"Origen: "+x.e+"."].filter(Boolean).join(" ")):esc(x.t?"Ejemplo: "+x.x+".":x.n+": "+x.d+"."+(x.x?" "+x.x+".":""));
 function pregunta(){
@@ -87,9 +87,9 @@ function hacer(f,v){
   if(f==="letra"){const s=$("#dc-"+v);s.scrollIntoView();return s.focus({preventScroll:true})}
   if(f==="fc")return flashcard(v);
   if(f==="tema")return empieza(v);if(f==="otra")return empieza(P.tema);if(f==="fallos")return empieza(P.tema,P.mal);
-  if(f==="sale"){P.fase="";pinta();return scrollTo(0,0)}
+  if(f==="sale"){P.fase="";pinta();return RUEDA().scrollTop=0}
   if(f==="op"&&P.fase==="pide"){const{x,o}=P.fila[P.i];P.dada=+v;P.fase="ve";if(o[P.dada]!==x)P.mal.push(x);$("#dc-p").innerHTML=pregunta();return $("[data-dc=sigue]").focus()}
-  if(f==="sigue"){P.dada=-1;if(++P.i>=P.fila.length)P.fase="fin";else P.fase="pide";$("#dc-p").innerHTML=P.fase==="fin"?final():pregunta();scrollTo(0,0);enfoca("#dc-preg")}}
+  if(f==="sigue"){P.dada=-1;if(++P.i>=P.fila.length)P.fase="fin";else P.fase="pide";$("#dc-p").innerHTML=P.fase==="fin"?final():pregunta();RUEDA().scrollTop=0;enfoca("#dc-preg")}}
 const T=$("#tela");
 T.addEventListener("click",e=>{const b=e.target.closest("[data-dc]");if(b)hacer(b.dataset.dc,b.dataset.v)});
 T.addEventListener("input",e=>{if(e.target.id==="dc-q"){E.busca=e.target.value;lista()}});

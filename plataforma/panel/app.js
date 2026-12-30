@@ -249,9 +249,14 @@ function mostra(nova=true){
   const enClinico=CLINICO.includes(t);if(enClinico)clinico=t;document.body.classList.toggle("en-clinico",enClinico);
   document.body.classList.toggle("en-atlas",t==="atlas");TELAS[t](sub,tema,cap);$$(".aba").forEach(a=>a.getAttribute("href")==="#"+t||enClinico&&a.getAttribute("href")==="#clinico"?a.setAttribute("aria-current",a.getAttribute("href")==="#"+t?"page":"true"):a.removeAttribute("aria-current"));
   if(nova)otras(false);$("#otras").classList.toggle("aqui",!!$(".lado .otra[aria-current]"));
-  if(nova&&rota&&!cap){scrollTo(0,0);(t==="atlas"?$("#marco"):$("#tela")).focus({preventScroll:true})}rota=t;
+  if(nova&&rota&&!cap){RUEDA().scrollTop=0;(t==="atlas"?$("#marco"):$("#tela")).focus({preventScroll:true})}rota=t;
   if(MIRA)$$("#tela input,#tela textarea").forEach(e=>{if(e.closest(".rs"))return;if(e.type==="checkbox")e.disabled=true;else e.readOnly=true});
 }
+/* Celular: la página no se mueve, solo rueda <main>; así Safari no achica su barra ni corre la nuestra. En la computadora rueda la página */
+function RUEDA(){const m=$("#tela");return getComputedStyle(m).overflowY==="auto"?m:document.scrollingElement}
+/* al cerrarse el teclado, iPhone a veces deja la página corrida */
+const quieta=()=>{if(RUEDA()!==document.scrollingElement&&(scrollY||visualViewport?.offsetTop)&&!document.activeElement?.matches("input,textarea,select,[contenteditable=true]"))scrollTo(0,0)};
+visualViewport?.addEventListener("resize",quieta);addEventListener("focusout",()=>setTimeout(quieta,120));
 /* Celular: la barra no se desliza; las pestañas que no entran se abren con «Más», hacia arriba */
 function otras(si){document.body.classList.toggle("con-otras",si);$("#otras").setAttribute("aria-expanded",si)}
 $("#otras").addEventListener("click",()=>otras(!document.body.classList.contains("con-otras")));$("#velo").addEventListener("click",()=>otras(false));

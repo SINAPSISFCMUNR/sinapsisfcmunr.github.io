@@ -113,7 +113,7 @@ function hacer(f,v){
   if(f==="serie")return empieza(SERIES[+v][2],SERIES[+v][0]);
   if(f==="otra")return empieza(P.serie,P.nombre);
   if(f==="series"){P.c=null;P.fase="";return pinta()}
-  if(f==="ver"){para();E.modo="explorar";elige(v);E.sis=caso(v).s;P.c=null;P.fase="";pinta();return scrollTo(0,0)}
+  if(f==="ver"){para();E.modo="explorar";elige(v);E.sis=caso(v).s;P.c=null;P.fase="";pinta();return RUEDA().scrollTop=0}
   if(f==="sigue")return sigue();if(f==="nose")return nose();if(f==="sale"){para();P.c=null;P.fase="";return pinta()}}
 
 /* ---------- práctica: copiar, con ayuda, de memoria ---------- */

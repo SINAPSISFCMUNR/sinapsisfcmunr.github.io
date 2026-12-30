@@ -155,7 +155,7 @@ function empieza(l,n){
   const fila=[];for(const r of[0,1,2]){const m=mezcla(l);/* que no se repita el mismo al cambiar de ronda */if(fila.length&&fila[fila.length-1][0]===m[0])m.push(m.shift());m.forEach(id=>fila.push([id,r]))}
   Object.assign(P,{serie:l,nombre:n,fila,i:0,c:null,nota:Object.fromEntries(l.map(id=>[id,0])),repaso:new Set()});pone()}
 function pone(){
-  if(P.i>=P.fila.length){P.fase="fin";pinta();return scrollTo(0,0)}
+  if(P.i>=P.fila.length){P.fase="fin";pinta();return RUEDA().scrollTop=0}
   const[id,r]=P.fila[P.i],antes=!!$("#ec-preg");P.c=caso(id);P.ronda=r;P.fase="escribe";P.fallos=0;
   if(antes){$("#ec-preg").innerHTML=pregunta();arma(true);foco()}else pinta()}
 const pista=n=>[...n].map((c,i)=>/[a-záéíóúñü0-9]/i.test(c)&&i&&n[i-1]!==" "&&i%3?"·":c).join("");

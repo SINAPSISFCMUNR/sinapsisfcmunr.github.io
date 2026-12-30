@@ -21,6 +21,8 @@ function elige(m){
   const {mesa,area,propia,...c}=S.cfg,suya=mesa?propia:c.data?{nome:c.nome,data:c.data}:undefined;delete c.nome;delete c.data;
   S.cfg=m?{...c,mesa:m.id,area:m.a,nome:"Mesa de "+AREA_MESA[m.a][1],data:m.e+"T00:00",...(suya?{propia:suya}:{})}:{...c,...suya};
 }
+/* las materias que todavía tienen mesa, con la próxima de cada una: botones de la cuenta regresiva */
+const proximas=()=>Object.keys(AREA_MESA).map(a=>mesasDesde(a)[0]).filter(Boolean);
 const deDia=k=>new Date(k+"T00:00");
 const enDias=k=>Math.round((deDia(k)-deDia(dia()))/864e5);
 const fechaLarga=(k,o)=>deDia(k).toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long",...o});

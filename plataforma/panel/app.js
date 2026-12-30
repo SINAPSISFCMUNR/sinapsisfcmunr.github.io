@@ -123,7 +123,8 @@ function contagem(){
   diaCd=dia();
   const c=alvo(),d=new Date(c.data),cd=$("#cd"),quando=!c.data?"Todavía no hay una fecha cargada.":d.toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+(c.m?".":", a las "+d.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"}));
   const ni=c.m?enDias(c.m.i):-1,su=(S.cfg.mesa?S.cfg.propia:S.cfg)||{};
-  cd.innerHTML=NEURONIO+`<div class="nome">${esc(c.nome)}</div><div class="dias"><b id="cd-d"></b><span id="cd-t"></span></div>
+  const mats=MIRA||editando?[]:proximas();
+  cd.innerHTML=NEURONIO+`${mats.length?`<div class="mats" role="group" aria-label="Materia de la cuenta regresiva">${mats.map(m=>`<button type="button" data-f="cd-materia" data-v="${m.a}" aria-pressed="${!!c.mia&&c.m.a===m.a}" title="${esc(AREA_MESA[m.a][1])}">${esc(AREA_MESA[m.a][0])}</button>`).join("")}</div>`:""}<div class="nome">${esc(c.nome)}</div><div class="dias"><b id="cd-d"></b><span id="cd-t"></span></div>
   <div class="base"><p class="quando">${c.m&&!c.mia?"Próxima mesa oficial: ":""}${quando}</p>${c.data?`<div class="hms" role="timer"><div><b id="cd-h"></b><span>horas</span></div><div><b id="cd-m"></b><span>minutos</span></div><div><b id="cd-s"></b><span>segundos</span></div></div>`:""}</div>
   ${c.m?`<p class="insc${ni>=0&&ni<=7?" ya":""}">${avisoInscripcion(c.m)}</p>`:""}
   ${editando?`<form id="fcd"><label class="rot">Nombre del examen<input class="campo" id="fn" maxlength="60" value="${esc(su.nome||"")}" placeholder="Mesa de Nutrición"></label><label class="rot">Día<input class="campo" id="fd" type="date" required value="${esc(su.data?.slice(0,10))}"></label><label class="rot">Hora<input class="campo" id="fh" type="time" required value="${esc((su.data||"T08:00").split("T")[1])}"></label><div class="linha"><button class="btn">Guardar fecha</button><button class="btn vz" type="button" data-f="cd-cancela">Cancelar</button></div></form>`:`<div class="acc"><a class="mudar" href="#calendario">${c.mia?"Cambiar de mesa":"Elegir mi mesa"}</a><button class="mudar" type="button" data-f="cd-edita">Poner otra fecha</button></div>`}`;
@@ -264,6 +265,7 @@ $("#atras").addEventListener("click",()=>{if(paso>0)history.back();else if(AFUER
 function refaz(sel){mostra(false);const e=sel&&$(sel);if(e&&!e.disabled)e.focus({preventScroll:true})}
 addEventListener("hashchange",()=>mostra());
 const ACOES={...ACOES_R,...MZ.acciones,...IMPORTA.acciones,
+  "cd-materia"(a){if(mesaElegida()?.a!==a){elige(mesasDesde(a)[0]);guarda("cfg",false)}contagem();$(`.mats [data-v="${a}"]`).focus()},
   "cd-edita"(){editando=true;contagem();$("#fn").focus()},
   "cd-cancela"(){editando=false;contagem();$("button.mudar").focus()},
   area(v){area=v;refaz(`[data-f=area][data-v=${v}]`)},

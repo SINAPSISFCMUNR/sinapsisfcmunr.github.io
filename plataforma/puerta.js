@@ -18,7 +18,7 @@ async function abrePuerta(login){
     await cierra("#"+({pendente:"pendiente",vencido:"vencido",otro:"otro"}[data]||"bloqueado"));return false;
   };
   let bien;try{bien=await verifica()}catch{corte()}if(!bien)return new Promise(()=>{});
-  const {data:yo,error:e2}=await sb.from("profiles").select("id,usuario,nombre,role,trato").eq("id",session.user.id).single();if(e2)corte();
+  const {data:yo,error:e2}=await sb.from("profiles").select("id,usuario,nombre,role,trato,materia").eq("id",session.user.id).single();if(e2)corte();
   sb.auth.onAuthStateChange((ev,s)=>{if(saliendo||marco)return;if(ev==="SIGNED_OUT")fuera();else if(s&&s.user.id!==yo.id)location.reload()});
   /* bloqueado, vencido o abierto en otro aparato: la página lo nota en 20 segundos; el banco lo corta al instante */
   const mira=()=>{if(!saliendo&&!marco&&!document.hidden)verifica().catch(()=>{})};setInterval(mira,20000);addEventListener("visibilitychange",mira);

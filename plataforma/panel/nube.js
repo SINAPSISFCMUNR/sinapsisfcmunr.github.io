@@ -8,7 +8,7 @@
   const bien=({data,error})=>{if(error)throw error;return data};
   if(pide_&&pide_!==yo.id){
     if(yo.role!=="admin"||!/^[0-9a-f-]{36}$/i.test(pide_)){location.replace("./");return}
-    try{quien=bien(await sb.from("profiles").select("id,usuario,nombre,role,trato,ultimo_ingreso").eq("id",pide_).eq("role","aluno").single())}
+    try{quien=bien(await sb.from("profiles").select("id,usuario,nombre,role,trato,materia,ultimo_ingreso").eq("id",pide_).eq("role","aluno").single())}
     catch{document.body.hidden=false;document.querySelector("#tela").innerHTML='<div class="cx"><h2>No pude abrir el panel de este alumno</h2><p class="vazio">Recargá la página o elegilo de nuevo en la lista.</p><a class="btn" href="../#alunos">Volver a mis alumnos</a></div>';return}
   }
   const id=quien.id,mira=quien!==yo,soloLee=()=>{if(mira)throw Error("solo lectura")};
@@ -73,9 +73,11 @@
     meet:async u=>{soloLee();bien(await sb.from("contenidos").upsert({clave:"MESA",valor:{meet:u}},{onConflict:"clave"}))}};
 
   /* el contenido de la mentoría no está en el sitio: el banco lo entrega solo a quien tiene acceso */
-  let filas;try{filas=bien(await sb.from("contenidos").select("clave,valor").in("clave",["AREAS","CARTOES","LICOES","PERGUNTAS","GUIA","AUSCULTA","ECG","DICCIONARIO","SEMIO","MESA","RES"]))}catch{filas=[]}
-  const PIEZAS=["AREAS","CARTOES","LICOES","PERGUNTAS","GUIA"],hay=new Map(filas.map(f=>[f.clave,f.valor]));document.body.hidden=false;
+  let hay;try{hay=new Map(Object.entries(bien(await sb.rpc("mi_contenido",{claves:["AREAS","CARTOES","LICOES","PERGUNTAS","GUIA","AUSCULTA","ECG","DICCIONARIO","SEMIO","MESA","RES"]}))))}catch{hay=new Map()}
+  const PIEZAS=["AREAS","CARTOES","LICOES","PERGUNTAS","GUIA"];document.body.hidden=false;
   if(PIEZAS.some(k=>!hay.has(k))){document.querySelector("#tela").textContent="No pude abrir el contenido. Recargá la página en un momento.";return}
+  /* con materia, las otras áreas quedan bloqueadas (tr). El banco ya no se las manda al alumno; acá se recorta también lo que ve el profesor al mirar su panel */
+  const mt=CUENTA.materia;if(mt){hay.set("AREAS",hay.get("AREAS").map(a=>a.id===mt?a:{...a,u:0,tr:true}));hay.set("CARTOES",hay.get("CARTOES").filter(c=>c.ar===mt));hay.set("PERGUNTAS",hay.get("PERGUNTAS").filter(q=>(q.ar||"nutricion")===mt))}
   for(const k of PIEZAS)window[k]=hay.get(k);window.AUSCULTA=hay.get("AUSCULTA");window.ECG=hay.get("ECG");window.DICCIONARIO=hay.get("DICCIONARIO");window.SEMIO=hay.get("SEMIO");
   window.MESA=hay.get("MESA");
   /* resúmenes: RES dice qué temas tienen; el texto de cada UP se pide recién al abrirla */

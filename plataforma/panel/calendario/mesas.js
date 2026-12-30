@@ -1,8 +1,10 @@
 "use strict";
+/* También lo usa la pantalla Alumnos (login.js) para elegir la materia al crear un login. */
 /* Mesas oficiales de la Facultad de Ciencias Médicas (UNR). Fuente: FUENTE_MESAS.
    a = área (id de AREAS), i = "Presente" (único día para inscribirse por SIU Guaraní), e = día en que empieza el examen. Revisado el 28/12/2026. Para agregar un turno, sumá filas en orden de fecha. */
 const FUENTE_MESAS="https://fcm.unr.edu.ar/medicina-mesas-de-examenes/";
 const AREA_MESA={cyd:["CYD","Crecimiento y Desarrollo"],nutricion:["Nutrición","Nutrición"],sgyr:["SGYR","Sexualidad, Género y Reproducción"],tytl:["TYTL","Trabajo y Tiempo Libre"],shysm:["SHYSM","El Ser Humano y su Medio"]};
+const MIA=window.CUENTA?.materia||""; // alumno con materia: solo existen las mesas de la suya
 const MESAS_UNR=[
   ["cyd","2027-02-01","2027-02-04"],["tytl","2027-02-01","2027-02-04"],
   ["shysm","2027-02-03","2027-02-10"],
@@ -11,7 +13,7 @@ const MESAS_UNR=[
   ["shysm","2027-02-17","2027-02-22"],
   ["nutricion","2027-02-22","2027-02-25"],["sgyr","2027-02-22","2027-02-25"],
   ["cyd","2027-03-01","2027-03-04"],["tytl","2027-03-01","2027-03-04"]
-].map(([a,i,e])=>({id:a+"|"+e,a,i,e}));
+].map(([a,i,e])=>({id:a+"|"+e,a,i,e})).filter(m=>!MIA||m.a===MIA);
 /* la mesa del día sigue vigente hasta la medianoche */
 const mesasDesde=(a,h=dia())=>MESAS_UNR.filter(m=>m.e>=h&&(!a||m.a===a));
 /* la que eligió el alumno; cuando pasa, la siguiente de la misma área */

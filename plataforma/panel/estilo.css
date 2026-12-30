@@ -342,3 +342,5 @@ figure:hover .alca,figure.sel .alca{opacity:1}.falta .alca{display:none}.alca.ne
 #salir{flex:none;margin-top:auto;border:0;background:none;font-family:inherit;text-align:left;cursor:pointer}#salir:hover{background:rgba(243,247,238,.08)}#salir:disabled{opacity:.6;cursor:default}
 .sal-av{margin:auto 4px 6px;font-size:13px;line-height:1.35;color:var(--ink)}.sal-av+#salir{margin-top:0}.lado .pe{margin-top:0}.viendo .lado #salir{display:none}.viendo .lado .pe{margin-top:auto}
 @media(max-width:820px){#salir{margin:0;text-align:center}.sal-av{display:none}.con-otras .sal-av{display:block;order:0;grid-column:1/-1;margin:8px 10px}}
+/* área que el alumno no estudia: la bloquea el profesor al elegir la materia */
+.ar small .cand{width:15px;height:15px;margin-right:6px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:2}

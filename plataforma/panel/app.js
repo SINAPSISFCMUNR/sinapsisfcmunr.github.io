@@ -85,10 +85,11 @@ const seguidos=()=>{let n=0,i=S.dias[dia()]?0:1;while(S.dias[dia(mais(-i))]){n++
 function numeros(){
   const q=respondidas().length;
   $("#n-flashcards").textContent=MZ.hoy()||"";
-  $("#n-perguntas").textContent=q+"/"+PERGUNTAS.length;
+  $("#n-perguntas").textContent=PERGUNTAS.length?q+"/"+PERGUNTAS.length:"";
 }
 const tituloUp=id=>S.ups[id]?.t??GUIA[id]?.t??"";
 const topo=(h,p)=>`<header class="topo"><h1>${h}</h1>${p?`<p>${p}</p>`:""}</header>`;
+const rotuloArea=x=>x.tr?`<svg class="cand" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Bloqueada`:x.u?x.u+" unidades":"Próximamente";
 const icone=(a,c="ico")=>`<svg class="${c}" viewBox="0 0 64 64" aria-hidden="true">${a.ic}</svg>`;
 const barra=p=>`<span class="barra"><i style="width:${p}%"></i></span>`;
 
@@ -111,7 +112,7 @@ function inicio(){
    <a class="k" href="#perguntas"><span>Aciertos en el banco</span><b>${r?Math.round(acertos()/r*100)+"%":"0"}</b><small>${r?`${acertos()} de ${r} respondidas`:"ninguna respondida todavía"}</small></a>
    <a class="k" href="#flashcards"><span>Días seguidos</span><b>${sg}</b><small>${sg?"estudiando sin parar":MIRA?"sin racha ahora":"empezá hoy"}</small></a></section>
   <div class="g2"><section class="cx"><h2>Progreso por área</h2>${abertas.map(a=>{const x=soma(UPS.filter(u=>u.a===a).map(u=>u.id));return`<div class="pa">${icone(a)}<b>${a.n}</b><small>${x.ok} de ${x.n}</small>${barra(x.p)}</div>`}).join("")}</section>
-  <section class="cx prox"><h2>${prox&&feitos(prox.id)?MIRA?"Dónde quedó":"Seguí donde lo dejaste":"Próxima unidad"}</h2>${prox?`<div class="up">${prox.a.n} · UP ${prox.n}</div><p>${tituloUp(prox.id)?esc(tituloUp(prox.id))+". ":""}A continuación: ${esc(passo)}.</p><a class="btn" href="#unidades/${prox.id}">Abrir unidad</a>`:`<p>${MIRA?"Completó":"Completaste"} todas las unidades.</p>`}</section></div>${LEE_PROFE?`<p class="fonte">Tu profesor puede ver tu progreso y tus notas.</p>`:""}`;
+  <section class="cx prox"><h2>${prox&&feitos(prox.id)?MIRA?"Dónde quedó":"Seguí donde lo dejaste":"Próxima unidad"}</h2>${prox?`<div class="up">${prox.a.n} · UP ${prox.n}</div><p>${tituloUp(prox.id)?esc(tituloUp(prox.id))+". ":""}A continuación: ${esc(passo)}.</p><a class="btn" href="#unidades/${prox.id}">Abrir unidad</a>`:UPS.length?`<p>${MIRA?"Completó":"Completaste"} todas las unidades.</p>`:"<p>Las unidades de esta materia están en preparación.</p>"}</section></div>${LEE_PROFE?`<p class="fonte">Tu profesor puede ver tu progreso y tus notas.</p>`:""}`;
   contagem();
 }
 /* manda la mesa oficial elegida; si no, la fecha propia; si no, la próxima del calendario oficial */
@@ -123,7 +124,7 @@ function contagem(){
   diaCd=dia();
   const c=alvo(),d=new Date(c.data),cd=$("#cd"),quando=!c.data?"Todavía no hay una fecha cargada.":d.toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+(c.m?".":", a las "+d.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"}));
   const ni=c.m?enDias(c.m.i):-1,su=(S.cfg.mesa?S.cfg.propia:S.cfg)||{};
-  const mats=MIRA||editando?[]:proximas();
+  const mats=MIRA||MIA||editando?[]:proximas();
   cd.innerHTML=NEURONIO+`${mats.length?`<div class="mats" role="group" aria-label="Materia de la cuenta regresiva">${mats.map(m=>`<button type="button" data-f="cd-materia" data-v="${m.a}" aria-pressed="${!!c.mia&&c.m.a===m.a}" title="${esc(AREA_MESA[m.a][1])}">${esc(AREA_MESA[m.a][0])}</button>`).join("")}</div>`:""}<div class="nome">${esc(c.nome)}</div><div class="dias"><b id="cd-d"></b><span id="cd-t"></span></div>
   <div class="base"><p class="quando">${c.m&&!c.mia?"Próxima mesa oficial: ":""}${quando}</p>${c.data?`<div class="hms" role="timer"><div><b id="cd-h"></b><span>horas</span></div><div><b id="cd-m"></b><span>minutos</span></div><div><b id="cd-s"></b><span>segundos</span></div></div>`:""}</div>
   ${c.m?`<p class="insc${ni>=0&&ni<=7?" ya":""}">${avisoInscripcion(c.m)}</p>`:""}
@@ -144,13 +145,14 @@ function tique(){
 (function bate(){setTimeout(()=>{if(!document.hidden)tique();bate()},1000-Date.now()%1000)})();
 
 /* ---------- unidades problema ---------- */
-let area="cyd";
+let area=CUENTA.materia||"cyd"; // con materia, las otras no se pueden elegir
+const sinUps=()=>UPS.length?"":`<p class="cx vazio">Las unidades de ${esc(AREAS.find(x=>x.id===area)?.n||"tu materia")} están en preparación.</p>`;
 function unidades(sub){
   const u=UPS.find(x=>x.id===sub);if(u)return unidade(u);
   const a=AREAS.find(x=>x.id===area);
   $("#tela").innerHTML=topo("Unidades problema",MIRA?"Elegí el área y abrí una unidad para ver su checklist y sus notas.":"Elegí el área y abrí una unidad para marcar lo que ya estudiaste y guardar tus notas.")+
-  `<div class="ars" role="group" aria-label="Área">${AREAS.map(x=>`<button class="ar" data-f="area" data-v="${x.id}" aria-pressed="${x.id===area}" ${x.u?"":"disabled"}>${icone(x)}<b>${esc(x.n)}</b><small>${x.u?x.u+" unidades":"Próximamente"}</small></button>`).join("")}</div>
-  <div class="ups">${UPS.filter(x=>x.a===a).map(x=>{const f=feitos(x.id),n=quantos(x.id),ok=completa(x.id);return`<a class="upc ${ok?"ok":""}" href="#unidades/${x.id}"><b>UP ${x.n}</b><span>${esc(tituloUp(x.id))||(ok?"Completada":f?"En curso":"Sin empezar")}</span><div class="pts" role="img" aria-label="${f} de ${n} pasos">${n>10?`<i class="f" style="flex:${f}"></i><i style="flex:${n-f}"></i>`:lista(x.id).i.map((_,i)=>`<i class="${i<f?"f":""}"></i>`).join("")}</div></a>`}).join("")}</div>`;
+  `<div class="ars" role="group" aria-label="Área">${AREAS.map(x=>`<button class="ar" data-f="area" data-v="${x.id}" aria-pressed="${x.id===area}" ${x.u?"":"disabled"}>${icone(x)}<b>${esc(x.n)}</b><small>${rotuloArea(x)}</small></button>`).join("")}</div>
+  <div class="ups">${UPS.filter(x=>x.a===a).map(x=>{const f=feitos(x.id),n=quantos(x.id),ok=completa(x.id);return`<a class="upc ${ok?"ok":""}" href="#unidades/${x.id}"><b>UP ${x.n}</b><span>${esc(tituloUp(x.id))||(ok?"Completada":f?"En curso":"Sin empezar")}</span><div class="pts" role="img" aria-label="${f} de ${n} pasos">${n>10?`<i class="f" style="flex:${f}"></i><i style="flex:${n-f}"></i>`:lista(x.id).i.map((_,i)=>`<i class="${i<f?"f":""}"></i>`).join("")}</div></a>`}).join("")}</div>${sinUps()}`;
 }
 const X='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',SOBE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
 const itemHtml=(id,x,k)=>`<li class="it" data-it="${esc(x.id)}"><input type="checkbox" data-c="${esc(x.id)}" ${x.f?"checked":""} aria-label="Hecho: ${esc(x.t)}"><textarea rows="1" data-e="${esc(x.id)}" maxlength="400" aria-label="Texto del ítem" placeholder="Escribí acá">${esc(x.t)}</textarea><button data-f="sobe" data-v="${esc(x.id)}" aria-label="Subir ítem" ${k?"":"disabled"}>${SOBE}</button><button data-f="tira-i" data-v="${esc(x.id)}" aria-label="Eliminar ítem">${X}</button></li>`;
@@ -222,6 +224,7 @@ const MATS=[...new Set(PERGUNTAS.map(q=>q.m))].sort((a,b)=>a.localeCompare(b,"es
 const L="ABCDEF";
 function filtradas(){return PERGUNTAS.map((q,i)=>i).filter(i=>(!bm||PERGUNTAS[i].m===bm)&&(!bs||(bs==="falta"?S.resp[i]==null||i===qi:S.resp[i]!=null&&S.resp[i]!==PERGUNTAS[i].c)))}
 function perguntas(){
+  if(!PERGUNTAS.length){$("#tela").innerHTML=topo("Banco de preguntas","")+`<p class="cx vazio">Todavía no hay preguntas de ${esc(AREAS.find(x=>x.id===CUENTA.materia)?.n||"esta materia")}.</p>`;return}
   let ls=filtradas();if(!ls.includes(qi)||MIRA&&!eligio)qi=ls.find(i=>(S.resp[i]==null)!==MIRA)??ls[0]??-1;
   const q=PERGUNTAS[qi],r=S.resp[qi],p=ls.indexOf(qi),n=respondidas().length,av=q?.e.startsWith("⚠");
   $("#tela").innerHTML=topo("Banco de preguntas",`Nutrición, Tema 1: ${PERGUNTAS.length} preguntas de opción múltiple con explicación.`)+

@@ -78,7 +78,7 @@ function ligaResumos(db,id,fotos){
 const contaR=n=>n?pl(n,"resumen","resúmenes"):"Ninguno todavía";
 function telaPorUp(titulo,txt,base,rotulo,extra=""){
   const a=AREAS.find(x=>x.id===area);
-  $("#tela").innerHTML=topo(titulo,txt)+`<div class="ars" role="group" aria-label="Área">${AREAS.map(x=>`<button class="ar" data-f="area" data-v="${x.id}" aria-pressed="${x.id===area}" ${x.u?"":"disabled"}>${icone(x)}<b>${x.n}</b><small>${x.u?x.u+" unidades":"Próximamente"}</small></button>`).join("")}</div>
+  $("#tela").innerHTML=topo(titulo,txt)+`<div class="ars" role="group" aria-label="Área">${AREAS.map(x=>`<button class="ar" data-f="area" data-v="${x.id}" aria-pressed="${x.id===area}" ${x.u?"":"disabled"}>${icone(x)}<b>${x.n}</b><small>${rotuloArea(x)}</small></button>`).join("")}</div>
   <div class="ups">${UPS.filter(x=>x.a===a).map(x=>`<a class="upc" href="#${base}/${x.id}"><b>UP ${x.n}</b><span>${esc(tituloUp(x.id))}</span><small class="qt-up">${rotulo(x.id)}</small></a>`).join("")}</div>${extra}`;
 }
 function resumos(sub){

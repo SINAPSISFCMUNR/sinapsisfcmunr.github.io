@@ -80,8 +80,9 @@ function arma(desde){
 
 /* ---------- pantalla ---------- */
 const bt=(f,v,n,on)=>`<button data-ec="${f}" data-v="${v}" aria-pressed="${on}">${n}</button>`;
-const BAJADA={teoria:"Empezá por lo básico, seguí los 9 pasos y después pasá a las enfermedades.",trazados:"Elegí un trazado para verlo en movimiento, medirlo y leer su teoría.",explorar:"",practicar:"Reconocé cada trazado y escribí su nombre."};
-const cabeza=()=>topo("Electrocardiograma",E.cap?"":BAJADA[E.modo])+`<div class="ec-top"><div class="seg gr" role="group" aria-label="Sección">${[["teoria","Teoría"],["trazados","Trazados"],["practicar","Practicar"]].map(([v,n])=>bt("ir",v,n,(E.modo==="explorar"?"trazados":E.modo)===v)).join("")}</div></div>`;
+const BAJADA={teoria:"Empezá por lo básico, seguí los 9 pasos y después pasá a las enfermedades.",sim:"",trazados:"Elegí un trazado para verlo en movimiento, medirlo y leer su teoría.",explorar:"",practicar:"Reconocé cada trazado y escribí su nombre."};
+const HAYSIM=()=>!!(ECG.sim&&window.SIMULADOR);
+const cabeza=()=>topo("Electrocardiograma",E.cap?"":BAJADA[E.modo])+`<div class="ec-top"><div class="seg gr" role="group" aria-label="Sección">${[["teoria","Teoría"],...(HAYSIM()?[["sim","Simulador 3D"]]:[]),["trazados","Trazados"],["practicar","Practicar"]].map(([v,n])=>bt("ir",v,n,(E.modo==="explorar"?"trazados":E.modo)===v)).join("")}</div></div>`;
 const NOTA=`<p class="cred au-nota">Los trazados están generados por computadora para estudiar la forma y el momento de cada onda. No son registros de pacientes. Velocidad 25 mm por segundo y 10 mm por milivoltio: cada cuadradito vale 0,04 s y 0,1 mV. El diagnóstico real se hace con las 12 derivaciones y el paciente adelante.</p>`;
 const papel=()=>`<div class="ec-barra"><button class="ec-b" data-ec="anda">${E.anda?"Pausar":"Reproducir"}</button><button class="ec-b" data-ec="son" aria-pressed="${E.son}">Sonido del latido</button>${E.modo==="explorar"?`<button class="ec-b" data-ec="ondas" aria-pressed="${E.ondas}">Nombres de las ondas</button>${E.id==="rsn"?"":`<button class="ec-b" data-ec="cmp" aria-pressed="${E.cmp}">Comparar con lo normal</button>`}`:""}</div>
   <canvas id="ec-tira" role="img"></canvas>${E.cmp&&E.modo==="explorar"&&E.id!=="rsn"?`<p class="ec-t">Ritmo sinusal normal</p><canvas id="ec-nor" role="img" aria-label="Ritmo sinusal normal en las mismas derivaciones"></canvas>`:""}
@@ -96,7 +97,9 @@ function catalogo(){
   const q=puro(busca);if(q){const l=ECG.casos.filter(c=>[c.n,...c.o].some(n=>(" "+puro(n)).includes(" "+q)));return l.length?`<div class="ec-tars">${l.map(c=>ECGTEORIA.tarjeta(c.id)).join("")}</div>`:`<p class="ec-nada">No hay ningún trazado con ese nombre.</p>`}
   return ECG.bloques.map(([n,l])=>`<section class="ec-blo"><h2>${n}</h2><div class="ec-fams">${l.map(k=>{const g=grupo(k),cs=deGrupo(k);return`<article class="cx ec-fam"><canvas class="ec-mini" data-id="${cs[k==="sin"||k==="inf"?0:Math.min(1,cs.length-1)].id}" aria-hidden="true"></canvas><div class="ec-fn"><h3>${g[1]}</h3><p>${g[2]}</p></div><ul class="r${cs.length%3}">${cs.map(c=>`<li><a href="#ecg/c-${c.id}">${esc(c.n)}</a></li>`).join("")}</ul></article>`}).join("")}</div></section>`).join("")}
 const indice=()=>`<div class="ec-bus"><input id="ec-q" type="search" placeholder="Buscar entre ${ECG.casos.length} trazados" aria-label="Buscar un trazado" autocomplete="off" spellcheck="false" value="${esc(busca)}"></div><div id="ec-cat">${catalogo()}</div>`;
-const temas=()=>ECG.partes.map(([p,t,d])=>`<section class="ec-blo"><h2>${t}</h2><p class="ec-baj">${d}</p><div class="ec-caps">${ECG.teoria.filter(c=>c.p===p).map(c=>`<a class="cx" href="#ecg/t-${c.id}">${c.paso?`<i>${c.paso}</i>`:""}<span><b>${esc(c.corto||c.t)}</b>${esc(c.d)}</span></a>`).join("")}</div></section>`).join("")+`<details class="ec-fue"><summary>Fuentes de la teoría</summary><ul>${ECG.fuentes.map(([t,d])=>`<li>${esc(t)}${d?` <a href="https://doi.org/${d}" target="_blank" rel="noopener">Ver fuente</a>`:""}</li>`).join("")}</ul></details>`;
+/* entrada al simulador desde la primera pantalla */
+const puerta=()=>HAYSIM()?`<a class="cx ec-sim" href="#ecg/sim"><span><small>Nuevo</small><b>Simulador 3D de ECG</b>Mirá el impulso recorrer el corazón mientras se dibuja el trazado, y ocluí una coronaria para ver cómo cambian las 12 derivaciones.</span><i aria-hidden="true">Abrir</i></a>`:"";
+const temas=()=>puerta()+ECG.partes.map(([p,t,d])=>`<section class="ec-blo"><h2>${t}</h2><p class="ec-baj">${d}</p><div class="ec-caps">${ECG.teoria.filter(c=>c.p===p).map(c=>`<a class="cx" href="#ecg/t-${c.id}">${c.paso?`<i>${c.paso}</i>`:""}<span><b>${esc(c.corto||c.t)}</b>${esc(c.d)}</span></a>`).join("")}</div></section>`).join("")+`<details class="ec-fue"><summary>Fuentes de la teoría</summary><ul>${ECG.fuentes.map(([t,d])=>`<li>${esc(t)}${d?` <a href="https://doi.org/${d}" target="_blank" rel="noopener">Ver fuente</a>`:""}</li>`).join("")}</ul></details>`;
 /* anterior y siguiente, iguales en trazados y capítulos */
 function vecinos(l,id,pre,nom){const i=l.findIndex(c=>c.id===id),b=(c,t,k)=>c?`<a class="${k}" href="#ecg/${pre}${c.id}"><small>${t}</small>${esc(nom(c))}</a>`:"<span></span>";return`<nav class="ec-vec" aria-label="Anterior y siguiente">${b(l[i-1],"Anterior","a")}${b(l[i+1],"Siguiente","s")}</nav>`}
 function capitulo(){
@@ -106,7 +109,7 @@ function capitulo(){
 /* si "No lo confundas" empieza con el nombre de otro trazado, se puede abrir */
 const parecido=c=>{const n=puro(c.dif.split(":")[0]);return ECG.casos.find(x=>x!==c&&[x.n,...x.o].some(o=>puro(o)===n))};
 const familia=()=>{const c=caso(E.id),g=grupo(c.g);return`<div class="ec-cab"><p class="ec-miga"><a href="#ecg/trazados">Trazados</a><span>${g[1]}</span></p><a class="ec-irt" href="#ecg/t-${g[3]}">Teoría: ${esc(capi(g[3]).t)}</a></div><div class="fichas" id="ec-chips" role="group" aria-label="${g[1]}">${deGrupo(c.g).map(x=>bt("ir","c-"+x.id,esc(x.n),x===c).replace("<button","<button class=\"ficha\"")).join("")}</div>`};
-const titulo=()=>{const c=caso(E.id);return`<h2 class="ec-tit">${esc(c.n)}</h2><p class="au-clave">${esc(c.clave)}</p>`};
+const titulo=()=>{const c=caso(E.id);return`<h2 class="ec-tit">${esc(c.n)}</h2><p class="au-clave">${esc(c.clave)}</p>${HAYSIM()&&ECG.sim.ritmos[c.id]?`<p class="ec-ver3"><a class="btn" href="#ecg/sim-${c.id}">Ver en el corazón 3D</a></p>`:""}`};
 function ficha(){const c=caso(E.id),v=parecido(c),d=(n,x,m="")=>`<div><dt>${n}</dt><dd>${esc(x)}${m}</dd></div>`;
   return`<h2>Teoría</h2><dl class="ec-teo"><div><dt>Criterios</dt><dd><ul>${c.crit.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></dd></div>${d("Por qué se produce",c.porque)}${d(c.id==="rsn"||c.id==="asr"?"Significado":"Causas frecuentes",c.causas)}${d("En el paciente",c.clin)}${d("Qué hacer",c.hacer)}${d("No lo confundas",c.dif,v?` <a href="#ecg/c-${v.id}">Ver ese trazado</a>`:"")}</dl>`}
 function centra(){const b=$("#ec-chips [aria-pressed=true]");if(b){const f=b.parentElement;f.scrollLeft=b.offsetLeft-f.offsetLeft-(f.clientWidth-b.offsetWidth)/2}}
@@ -119,6 +122,7 @@ function muestras(){
   $$(".ec-lat").forEach(cv=>{const[x,W,H]=lienzoDe(cv);if(!W)return;const s=TRAZOS.forma(JSON.parse(cv.dataset.o)),px=W/.95,mv=px*.4,base=H*.67;cuadros(x,0,0,W,H,px,base);x.strokeStyle=TINTA;x.lineWidth=2;linea(x,s,.1,1.05,0,base,px,mv)})}
 function pinta(){
   A=B=null;const tela=h=>{$("#tela").innerHTML=cabeza()+h};
+  if(E.modo==="sim"){tela(`<div class="es" id="es"></div>`);return SIMULADOR.abre($("#es"),puesta,s=>{puesta=s})}
   if(E.modo==="teoria"){tela(E.cap?capitulo():temas());return muestras()}
   if(E.modo==="trazados"){tela(indice()+NOTA);return muestras()}
   if(E.modo==="practicar"&&(!P.c||P.fase==="fin"))return tela((P.fase==="fin"?final():inicioP())+NOTA);
@@ -198,14 +202,14 @@ addEventListener("pointercancel",()=>{arr=null});
 let anc=0,ancV=0;addEventListener("resize",()=>{if(innerWidth!==ancV){ancV=innerWidth;muestras()}const w=$("#ec-tira")?.clientWidth;if(w&&w!==anc){anc=w;fijo=med=null;arma()}});
 document.fonts?.ready.then(()=>arma());
 window.__ec={E,P,SERIES,GENERAL,puro,hacer,get med(){return med},get t(){return t}};
-/* la dirección manda: #ecg (teoría), #ecg/t-capítulo, #ecg/trazados, #ecg/c-trazado y #ecg/practicar */
+/* la dirección manda: #ecg (teoría), #ecg/t-capítulo, #ecg/trazados, #ecg/c-trazado, #ecg/practicar y el simulador (#ecg/sim, #ecg/arterias, #ecg/electrodos) */
 let puesta=null;
 return()=>{
   if(!window.ECG?.teoria){$("#tela").innerHTML=topo("Electrocardiograma","No pude abrir esta sección. Recargá la página en un momento.");return}
   const s=location.hash.split("/")[1]||"";
   /* un dato nuevo del banco no debe borrar lo que se está escribiendo */if(s===puesta&&$(".ec-top"))return;
   puesta=s;P.c=null;P.fase="";E.cap=null;fijo=med=null;
-  if(s.startsWith("c-")&&caso(s.slice(2))){E.modo="explorar";E.id=s.slice(2)}else if(s==="trazados"||s==="practicar")E.modo=s;else{E.modo="teoria";if(s.startsWith("t-")&&capi(s.slice(2)))E.cap=s.slice(2)}
+  if(s.startsWith("c-")&&caso(s.slice(2))){E.modo="explorar";E.id=s.slice(2)}else if(HAYSIM()&&SIMULADOR.es(s))E.modo="sim";else if(s==="trazados"||s==="practicar")E.modo=s;else{E.modo="teoria";if(s.startsWith("t-")&&capi(s.slice(2)))E.cap=s.slice(2)}
   pinta()};
 })();
 /* app.js pinta la primera pantalla antes de que llegue este archivo */

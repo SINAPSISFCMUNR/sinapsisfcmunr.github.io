@@ -244,7 +244,7 @@ function mostra(nova=true){
   const up=r==="unidades"&&sub||"";if(nova){if(up!==upVista||!up)abiertos.clear();upVista=up;fechaAviso();gravaAberto?.();gravaAberto=null;editando=false;zera=false;MZ.limpia()}
   const enClinico=CLINICO.includes(t);if(enClinico)clinico=t;document.body.classList.toggle("en-clinico",enClinico);
   document.body.classList.toggle("en-atlas",t==="atlas");TELAS[t](sub,tema,cap);$$(".aba").forEach(a=>a.getAttribute("href")==="#"+t||enClinico&&a.getAttribute("href")==="#clinico"?a.setAttribute("aria-current",a.getAttribute("href")==="#"+t?"page":"true"):a.removeAttribute("aria-current"));
-  otras(false);$("#otras").classList.toggle("aqui",!!$(".lado .otra[aria-current]"));
+  if(nova)otras(false);$("#otras").classList.toggle("aqui",!!$(".lado .otra[aria-current]"));
   if(nova&&rota&&!cap){scrollTo(0,0);(t==="atlas"?$("#marco"):$("#tela")).focus({preventScroll:true})}rota=t;
   if(MIRA)$$("#tela input,#tela textarea").forEach(e=>{if(e.closest(".rs"))return;if(e.type==="checkbox")e.disabled=true;else e.readOnly=true});
 }

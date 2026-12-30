@@ -243,10 +243,16 @@ function mostra(nova=true){
   const [r,sub,tema,cap]=location.hash.slice(1).split("/"),t=TELAS[r]?r:"inicio";
   const up=r==="unidades"&&sub||"";if(nova){if(up!==upVista||!up)abiertos.clear();upVista=up;fechaAviso();gravaAberto?.();gravaAberto=null;editando=false;zera=false;MZ.limpia()}
   const enClinico=CLINICO.includes(t);if(enClinico)clinico=t;document.body.classList.toggle("en-clinico",enClinico);
-  document.body.classList.toggle("en-atlas",t==="atlas");TELAS[t](sub,tema,cap);$$(".aba").forEach(a=>a.getAttribute("href")==="#"+t||enClinico&&a.getAttribute("href")==="#clinico"?(a.setAttribute("aria-current",a.getAttribute("href")==="#"+t?"page":"true"),nova&&a.parentElement.scrollWidth>a.parentElement.clientWidth&&(a.parentElement.scrollLeft=a.offsetLeft-a.parentElement.clientWidth/2+30)):a.removeAttribute("aria-current"));
+  document.body.classList.toggle("en-atlas",t==="atlas");TELAS[t](sub,tema,cap);$$(".aba").forEach(a=>a.getAttribute("href")==="#"+t||enClinico&&a.getAttribute("href")==="#clinico"?a.setAttribute("aria-current",a.getAttribute("href")==="#"+t?"page":"true"):a.removeAttribute("aria-current"));
+  otras(false);$("#otras").classList.toggle("aqui",!!$(".lado .otra[aria-current]"));
   if(nova&&rota&&!cap){scrollTo(0,0);(t==="atlas"?$("#marco"):$("#tela")).focus({preventScroll:true})}rota=t;
   if(MIRA)$$("#tela input,#tela textarea").forEach(e=>{if(e.closest(".rs"))return;if(e.type==="checkbox")e.disabled=true;else e.readOnly=true});
 }
+/* Celular: la barra no se desliza; las pestañas que no entran se abren con «Más», hacia arriba */
+function otras(si){document.body.classList.toggle("con-otras",si);$("#otras").setAttribute("aria-expanded",si)}
+$("#otras").addEventListener("click",()=>otras(!document.body.classList.contains("con-otras")));$("#velo").addEventListener("click",()=>otras(false));
+$$(".lado a.aba").forEach(a=>a.addEventListener("click",()=>otras(false)));
+addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("con-otras")){otras(false);$("#otras").focus()}});
 /* Volver: cada pantalla visitada lleva su número en el historial; en la primera no hay adónde volver dentro del panel */
 let paso=-1;const AFUERA=MIRA||CUENTA.role==="admin"; // el profesor, desde la primera, vuelve a sus alumnos
 function marcaPaso(){

@@ -111,7 +111,7 @@ function inicio(){
    <a class="k" href="#perguntas"><span>Aciertos en el banco</span><b>${r?Math.round(acertos()/r*100)+"%":"0"}</b><small>${r?`${acertos()} de ${r} respondidas`:"ninguna respondida todavía"}</small></a>
    <a class="k" href="#flashcards"><span>Días seguidos</span><b>${sg}</b><small>${sg?"estudiando sin parar":MIRA?"sin racha ahora":"empezá hoy"}</small></a></section>
   <div class="g2"><section class="cx"><h2>Progreso por área</h2>${abertas.map(a=>{const x=soma(UPS.filter(u=>u.a===a).map(u=>u.id));return`<div class="pa">${icone(a)}<b>${a.n}</b><small>${x.ok} de ${x.n}</small>${barra(x.p)}</div>`}).join("")}</section>
-  <section class="cx prox"><h2>${prox&&feitos(prox.id)?MIRA?"Dónde quedó":"Seguí donde lo dejaste":"Próxima unidad"}</h2>${prox?`<div class="up">${prox.a.n} · UP ${prox.n}</div><p>${tituloUp(prox.id)?esc(tituloUp(prox.id))+". ":""}A continuación: ${esc(passo)}.</p><a class="btn" href="#unidades/${prox.id}">Abrir unidad</a>`:`<p>${MIRA?"Completó":"Completaste"} todas las unidades.</p>`}</section></div>${LEE_PROFE?`<p class="fonte">Tu profesor puede ver tu progreso, tus notas y tus resúmenes.</p>`:""}`;
+  <section class="cx prox"><h2>${prox&&feitos(prox.id)?MIRA?"Dónde quedó":"Seguí donde lo dejaste":"Próxima unidad"}</h2>${prox?`<div class="up">${prox.a.n} · UP ${prox.n}</div><p>${tituloUp(prox.id)?esc(tituloUp(prox.id))+". ":""}A continuación: ${esc(passo)}.</p><a class="btn" href="#unidades/${prox.id}">Abrir unidad</a>`:`<p>${MIRA?"Completó":"Completaste"} todas las unidades.</p>`}</section></div>${LEE_PROFE?`<p class="fonte">Tu profesor puede ver tu progreso y tus notas.</p>`:""}`;
   contagem();
 }
 /* manda la mesa oficial elegida; si no, la fecha propia; si no, la próxima del calendario oficial */
@@ -144,15 +144,15 @@ function tique(){
 
 /* ---------- unidades problema ---------- */
 let area="cyd";
-function unidades(sub,tema){
-  const u=UPS.find(x=>x.id===sub);if(u)return tema&&LECTOR.de(sub,tema)?LECTOR.pantalla(u,tema):unidade(u);
+function unidades(sub){
+  const u=UPS.find(x=>x.id===sub);if(u)return unidade(u);
   const a=AREAS.find(x=>x.id===area);
   $("#tela").innerHTML=topo("Unidades problema",MIRA?"Elegí el área y abrí una unidad para ver su checklist y sus notas.":"Elegí el área y abrí una unidad para marcar lo que ya estudiaste y guardar tus notas.")+
   `<div class="ars" role="group" aria-label="Área">${AREAS.map(x=>`<button class="ar" data-f="area" data-v="${x.id}" aria-pressed="${x.id===area}" ${x.u?"":"disabled"}>${icone(x)}<b>${esc(x.n)}</b><small>${x.u?x.u+" unidades":"Próximamente"}</small></button>`).join("")}</div>
   <div class="ups">${UPS.filter(x=>x.a===a).map(x=>{const f=feitos(x.id),n=quantos(x.id),ok=completa(x.id);return`<a class="upc ${ok?"ok":""}" href="#unidades/${x.id}"><b>UP ${x.n}</b><span>${esc(tituloUp(x.id))||(ok?"Completada":f?"En curso":"Sin empezar")}</span><div class="pts" role="img" aria-label="${f} de ${n} pasos">${n>10?`<i class="f" style="flex:${f}"></i><i style="flex:${n-f}"></i>`:lista(x.id).i.map((_,i)=>`<i class="${i<f?"f":""}"></i>`).join("")}</div></a>`}).join("")}</div>`;
 }
 const X='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',SOBE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
-const itemHtml=(id,x,k)=>`<li class="it" data-it="${esc(x.id)}"><input type="checkbox" data-c="${esc(x.id)}" ${x.f?"checked":""} aria-label="Hecho: ${esc(x.t)}"><textarea rows="1" data-e="${esc(x.id)}" maxlength="400" aria-label="Texto del ítem" placeholder="Escribí acá">${esc(x.t)}</textarea>${LECTOR.simbolo(id,x)}<button data-f="sobe" data-v="${esc(x.id)}" aria-label="Subir ítem" ${k?"":"disabled"}>${SOBE}</button><button data-f="tira-i" data-v="${esc(x.id)}" aria-label="Eliminar ítem">${X}</button></li>`;
+const itemHtml=(id,x,k)=>`<li class="it" data-it="${esc(x.id)}"><input type="checkbox" data-c="${esc(x.id)}" ${x.f?"checked":""} aria-label="Hecho: ${esc(x.t)}"><textarea rows="1" data-e="${esc(x.id)}" maxlength="400" aria-label="Texto del ítem" placeholder="Escribí acá">${esc(x.t)}</textarea><button data-f="sobe" data-v="${esc(x.id)}" aria-label="Subir ítem" ${k?"":"disabled"}>${SOBE}</button><button data-f="tira-i" data-v="${esc(x.id)}" aria-label="Eliminar ítem">${X}</button></li>`;
 const itensHtml=(id,g)=>`<ul class="its" data-l="${id}">${doGrupo(id,g).map((x,k)=>itemHtml(id,x,k)).join("")}</ul><button class="mais" data-f="mais" data-v="${id}" ${g===undefined?"":`data-g="${g}"`}>Agregar ítem</button>`;
 /* los grupos empiezan cerrados cada vez que se abre la unidad; lo que el alumno abre dura mientras sigue en ella */
 const abiertos=new Set(),rec=id=>!abiertos.has(id);
@@ -162,17 +162,17 @@ const pontos=l=>`<ul class="pontos">${l.map(x=>`<li>${esc(x)}</li>`).join("")}</
 function unidade(u){
   area=u.a.id;const i=UPS.indexOf(u),pr=UPS[i+1]?.a===u.a?UPS[i+1]:null,g=GUIA[u.id],mexida=S.listas[u.id];
   const suas=`<section class="cx pilha"><label class="rot">Tema de la unidad<input class="campo" data-up="${u.id}" data-k="t" maxlength="90" placeholder="Escribí el tema de esta UP" value="${esc(tituloUp(u.id))}"></label><label class="rot">${MIRA?"Notas del alumno":"Mis notas"}<textarea class="campo" data-up="${u.id}" data-k="n" maxlength="8000" rows="7" placeholder="${MIRA?"Sin notas en esta UP":"Qué toman, en qué me equivoco, qué preguntar en clase"}">${esc(S.ups[u.id]?.n)}</textarea></label>${LEE_PROFE?`<p class="fonte" style="margin:0">Tu profesor puede leer estas notas.</p>`:""}
-  <div class="linha"><a class="btn vz" href="#flashcards${MIRA?"":"/a-"+u.a.id}">Flashcards</a><a class="btn vz" href="#perguntas">Preguntas</a><a class="btn vz" href="#resumos/${u.id}">${MIRA?"Resúmenes":"Mis resúmenes"}</a>${pr?`<a class="btn" href="#unidades/${pr.id}">Ir a la UP ${pr.n}</a>`:""}</div></section>`;
+  <div class="linha"><a class="btn vz" href="#flashcards${MIRA?"":"/a-"+u.a.id}">Flashcards</a><a class="btn vz" href="#perguntas">Preguntas</a>${LECTOR.hay(u.id)?`<a class="btn vz" href="#resumenes/${u.id}">Resúmenes de la UP</a>`:""}${pr?`<a class="btn" href="#unidades/${pr.id}">Ir a la UP ${pr.n}</a>`:""}</div></section>`;
   const volta=mexida?`<button class="mais" data-f="modelo" data-v="${u.id}">Volver al checklist original</button>`:"";
   $("#tela").innerHTML=`<a class="volta" href="#unidades">Volver a ${u.a.n}</a>`+topo(`${u.a.n} <span>UP ${u.n}</span>`,g?esc(tituloUp(u.id)):"")+(g?`
   <section class="cx caso" lang="es"><h2>Situación problemática</h2><blockquote>${esc(g.caso)}</blockquote></section>
-  <div class="det guia"><div><div class="linha andam"><h2 class="gr-t">Checklist de los temas</h2><span><b data-tot="${u.id}">${feitos(u.id)}/${quantos(u.id)}</b> completados</span></div>${LECTOR.leyenda(u.id)}
+  <div class="det guia"><div><div class="linha andam"><h2 class="gr-t">Checklist de los temas</h2><span><b data-tot="${u.id}">${feitos(u.id)}/${quantos(u.id)}</b> completados</span></div>
    ${g.grupos.map(b=>grupoHtml(u.id,b.id,b.n)).join("")}${grupoHtml(u.id,"","Otros ítems")}${volta}</div>
   <div class="lat"><section class="cx" lang="es"><h2>Objetivos específicos</h2>${pontos(g.especificos)}<h2>Objetivos generales</h2>${pontos(g.generales)}</section>
    ${suas}
    <section class="cx" lang="es"><h2>Bibliografía</h2>${g.biblio.map(([n,l])=>`<h3>${esc(n)}</h3>${pontos(l)}`).join("")}<p class="fonte">Guía ${u.a.id==="cyd"?"Crecimiento y Desarrollo":u.a.n} 2026, FCM UNR, ${esc(g.pag)}.</p></section></div></div>`
   :`<div class="det"><section class="cx"><h2 style="margin-bottom:12px">Checklist de la unidad</h2>${itensHtml(u.id)}${volta}</section>${suas}</div>`);
-  ajusta();LECTOR.calienta(u.id);
+  ajusta();
 }
 
 /* ---------- anatomia para se divertir ---------- */
@@ -231,20 +231,20 @@ function perguntas(){
 }
 
 /* ---------- navegação e ações ---------- */
-const TELAS={inicio,calendario:()=>window.pantallaCalendario?.(),unidades,jogo,auscultacion:()=>window.pantallaAusculta?.(),ecg:()=>window.pantallaEcg?.(),semiotecnia:()=>window.pantallaSemio?.(),diccionario:()=>window.pantallaDic?.(),atlas,flashcards:MZ.pantalla,perguntas,mesa:sub=>window.pantallaMesa?.(sub),resumos};let rota="",upVista="",temaVisto="";
+const TELAS={inicio,calendario:()=>window.pantallaCalendario?.(),unidades,jogo,auscultacion:()=>window.pantallaAusculta?.(),ecg:()=>window.pantallaEcg?.(),semiotecnia:()=>window.pantallaSemio?.(),diccionario:()=>window.pantallaDic?.(),atlas,flashcards:MZ.pantalla,perguntas,mesa:sub=>window.pantallaMesa?.(sub),resumenes:LECTOR.pantalla};let rota="",upVista="";
 /* Ciclo clínico: una sola entrada en el menú; abre la última de sus pestañas que se usó */
 const CLINICO=["ecg","auscultacion","semiotecnia"];let clinico=CLINICO[0];
 function mostra(nova=true){
   if(MIRA&&lidos.size<Object.keys(VAZIO).length){$("#tela").innerHTML=`<div class="cx"><h2>Abriendo el panel de ${esc(CUENTA.nombre)}</h2><p class="vazio">Si tarda, revisá internet.</p></div>`;return}
   if(location.hash==="#clinico")history.replaceState(history.state,"","#"+clinico);
   marcaPaso();
-  const [r,sub,tema]=location.hash.slice(1).split("/"),t=TELAS[r]?r:"inicio";if(t!=="resumos"||!sub)document.body.classList.remove("cheia");
-  /* ir a leer un resumen y volver a la misma UP no cierra los grupos */
-  const up=r==="unidades"&&sub||"",leido=nova&&up===upVista&&!tema&&temaVisto;if(nova){if(up!==upVista||!up)abiertos.clear();upVista=up;temaVisto=tema||"";if(tema&&LECTOR.de(up,tema))abiertos.add(up+":"+tema.replace(/\d+$/,""));fechaAviso();gravaAberto?.();gravaAberto=null;editando=false;zera=false;MZ.limpia()}
+  /* enlaces viejos: el resumen de un tema vivía dentro de la UP y «Mis resúmenes» era una pestaña */
+  const vi=location.hash.match(/^#unidades\/([\w-]+)\/(\w+)$/),nuevo=vi?LECTOR.donde(vi[1],vi[2]):location.hash.startsWith("#resumos")?"#resumenes":"";if(nuevo)history.replaceState(history.state,"",nuevo);
+  const [r,sub,tema,cap]=location.hash.slice(1).split("/"),t=TELAS[r]?r:"inicio";
+  const up=r==="unidades"&&sub||"";if(nova){if(up!==upVista||!up)abiertos.clear();upVista=up;fechaAviso();gravaAberto?.();gravaAberto=null;editando=false;zera=false;MZ.limpia()}
   const enClinico=CLINICO.includes(t);if(enClinico)clinico=t;document.body.classList.toggle("en-clinico",enClinico);
-  document.body.classList.toggle("en-atlas",t==="atlas");TELAS[t](sub,tema);$$(".aba").forEach(a=>a.getAttribute("href")==="#"+t||enClinico&&a.getAttribute("href")==="#clinico"?(a.setAttribute("aria-current",a.getAttribute("href")==="#"+t?"page":"true"),nova&&a.parentElement.scrollWidth>a.parentElement.clientWidth&&(a.parentElement.scrollLeft=a.offsetLeft-a.parentElement.clientWidth/2+30)):a.removeAttribute("aria-current"));
-  if(nova&&rota){scrollTo(0,0);(t==="atlas"?$("#marco"):$("#tela")).focus({preventScroll:true})}rota=t;
-  if(leido){const e=$(`[data-res="${leido}"]`);if(e){e.scrollIntoView({block:"center"});e.focus({preventScroll:true})}}
+  document.body.classList.toggle("en-atlas",t==="atlas");TELAS[t](sub,tema,cap);$$(".aba").forEach(a=>a.getAttribute("href")==="#"+t||enClinico&&a.getAttribute("href")==="#clinico"?(a.setAttribute("aria-current",a.getAttribute("href")==="#"+t?"page":"true"),nova&&a.parentElement.scrollWidth>a.parentElement.clientWidth&&(a.parentElement.scrollLeft=a.offsetLeft-a.parentElement.clientWidth/2+30)):a.removeAttribute("aria-current"));
+  if(nova&&rota&&!cap){scrollTo(0,0);(t==="atlas"?$("#marco"):$("#tela")).focus({preventScroll:true})}rota=t;
   if(MIRA)$$("#tela input,#tela textarea").forEach(e=>{if(e.closest(".rs"))return;if(e.type==="checkbox")e.disabled=true;else e.readOnly=true});
 }
 /* Volver: cada pantalla visitada lleva su número en el historial; en la primera no hay adónde volver dentro del panel */
@@ -305,7 +305,7 @@ addEventListener("click",async e=>{
   sujos.clear();resSujos.clear();CUENTA.salir();
 });
 if(MIRA){
-  document.title="SINAPSIS · Panel de "+CUENTA.nombre;document.body.classList.add("viendo");$('.aba[href="#resumos"] span').textContent="Resúmenes";
+  document.title="SINAPSIS · Panel de "+CUENTA.nombre;document.body.classList.add("viendo");
   const f=document.createElement("div");f.className="faja";f.innerHTML=`<p>Estás viendo el panel de <b>${esc(CUENTA.nombre)}</b>. Solo lectura.</p><a href="../#alunos">Volver a mis alumnos</a>`;$(".app").prepend(f);
 }
 numeros();mostra();conecta();

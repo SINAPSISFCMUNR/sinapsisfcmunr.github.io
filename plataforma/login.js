@@ -33,6 +33,7 @@ const T={
   pendiente(){return`<section class="porta"><h1>Tu acceso está <span>pendiente</span></h1><p>Falta confirmar tu pago. Cuando el profesor lo active, ingresás con tu usuario y tu contraseña.</p><div class="pilha">${wa("Hola, quiero confirmar mi acceso a SINAPSIS.")}</div>${CRED}</section>`},
   vencido(){return`<section class="porta"><h1>Tu acceso <span>venció</span></h1><p>Tus resúmenes y tu progreso siguen guardados. Escribí para renovar y seguís donde lo dejaste.</p><div class="pilha">${wa("Hola, quiero renovar mi acceso a SINAPSIS.")}</div>${CRED}</section>`},
   bloqueado(){return`<section class="porta"><h1>Tu acceso está <span>bloqueado</span></h1><p>Hablá con el profesor para saber qué pasó.</p><div class="pilha">${wa("Hola, mi acceso a SINAPSIS está bloqueado.")}</div>${CRED}</section>`},
+  otro(){return`<section class="porta"><h1>Tu cuenta se abrió en <span>otro dispositivo</span></h1><p>Cada login funciona en un solo dispositivo por vez, por eso se cerró acá. Para seguir en este, ingresá de nuevo. Si no fuiste vos, avisale al profesor para que te cree otra contraseña.</p><div class="pilha"><a class="btn" href="#entrar">Ingresar acá</a></div>${CRED}</section>`},
   alunos(){const pend=(alunos||[]).filter(a=>a.status==="pendente").length;return`<section class="sala">${navProfe("alunos")}<h1>Alumnos</h1><p>Solo vos ves esta pantalla.</p>
     <form class="cx criar" id="f-criar" novalidate><label class="rot">Nombre del alumno<input class="campo" id="an" autocomplete="off" maxlength="60" required></label><label class="rot">Usuario<input class="campo" id="au" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" required></label><label class="rot">Saludo<select class="campo" id="at" required><option value="">Elegí</option><option value="doctor">Doctor (hombre)</option><option value="doctora">Doctora (mujer)</option></select></label><label class="rot">Contraseña inicial<input class="campo" id="as" autocomplete="off" value="${senhaNova()}" maxlength="40" required></label><button class="btn">Crear login</button><p class="erro" id="erro" role="alert" style="grid-column:1/-1"></p></form>
     ${criado?`<section class="cx novo"><h2>${criado.novo?"Login creado":"Contraseña nueva creada"}</h2><pre id="msg">${esc(`¡Hola, ${criado.nombre.split(" ")[0]}! Este es tu acceso a SINAPSIS.\n${location.origin+location.pathname}\nUsuario: ${criado.usuario}\nContraseña: ${criado.clave}\nEn el primer ingreso creás tu propia contraseña.`)}</pre><p>Copiá el mensaje ahora: esta contraseña no se vuelve a mostrar.${criado.novo?" El alumno ya puede entrar. Para limitar el acceso, poné una fecha o tocá Prueba 24 h.":""}</p><div><button class="btn pq" data-f="copia">Copiar mensaje</button><button class="btn vz pq" data-f="fecha">Cerrar</button></div></section>`:""}
@@ -41,7 +42,7 @@ const T={
   clase:()=>pantallaClase() // clase.js
 };
 /* cada pantalla solo se abre a quien le corresponde; el servidor lo verifica de nuevo en cada pedido */
-const PROFE=["alunos","clase"],LIBRES=["pendiente","vencido","bloqueado"],ruta=()=>{const t=location.hash.slice(1);return LIBRES.includes(t)?t:PROFE.includes(t)&&yo?.role==="admin"&&yo.acceso==="ativo"||t==="primeiro"&&yo?.acceso==="clave"?t:"entrar"};
+const PROFE=["alunos","clase"],LIBRES=["pendiente","vencido","bloqueado","otro"],ruta=()=>{const t=location.hash.slice(1);return LIBRES.includes(t)?t:PROFE.includes(t)&&yo?.role==="admin"&&yo.acceso==="ativo"||t==="primeiro"&&yo?.acceso==="clave"?t:"entrar"};
 function mostra(foco){const t=ruta();document.body.classList.toggle("prof",PROFE.includes(t));$("#tela").innerHTML=T[t]();if(t==="entrar")captcha();if(foco)scrollTo(0,0);dispatchEvent(new Event("resize"))}
 const erro=(t,...c)=>{$("#erro").textContent=t;document.querySelectorAll("[aria-invalid]").forEach(e=>e.removeAttribute("aria-invalid"));c.forEach(i=>$("#"+i).setAttribute("aria-invalid","true"));if(c[0])$("#"+c[0]).focus()};
 const SINRED="No hay conexión con el servidor. Revisá internet y probá de nuevo.";
@@ -72,12 +73,15 @@ async function abre(){
   const {data:{session}}=await sb.auth.getSession();if(!session){yo=null;return}
   const [{data:acceso,error},{data,error:e2}]=await Promise.all([sb.rpc("mi_acceso"),sb.from("profiles").select("id,nombre,role").eq("id",session.user.id).maybeSingle()]);
   if(error||e2){mostra();return erro(SINRED)}
-  if(acceso!=="ativo"&&acceso!=="clave"){await cierraSesion();yo=null;location.hash=({pendente:"pendiente",vencido:"vencido"})[acceso]||"bloqueado";return mostra(true)}
+  if(acceso!=="ativo"&&acceso!=="clave"){await cierraSesion();yo=null;location.hash=({pendente:"pendiente",vencido:"vencido",otro:"otro"})[acceso]||"bloqueado";return mostra(true)}
   yo={...data,acceso};
   if(acceso==="clave"){location.hash="primeiro";return mostra(true)}
   if(yo.role!=="admin")return location.replace("panel/");
   if(location.hash!=="#clase")location.hash="alunos";mostra(true);lista();
 }
+/* si el login se abre en otro aparato, esta pantalla también se cierra (el banco ya dejó de responderle) */
+const vigila=async()=>{if(!yo||ocupado||document.hidden)return;const {data,error}=await sb.rpc("mi_acceso");if(!error&&yo&&!ocupado&&data!=="ativo"&&data!=="clave")abre()};
+setInterval(()=>vigila().catch(()=>{}),20000);addEventListener("visibilitychange",()=>vigila().catch(()=>{}));
 /* CAPTCHA (Turnstile): solo si hay clave en config.js */
 let prueba="",widget=null;
 function captcha(){if(!CAPTCHA)return;prueba="";const pone=()=>{if($("#captcha"))widget=turnstile.render("#captcha",{sitekey:CAPTCHA,theme:"dark",language:"es",callback:t=>prueba=t,"expired-callback":()=>prueba=""})};

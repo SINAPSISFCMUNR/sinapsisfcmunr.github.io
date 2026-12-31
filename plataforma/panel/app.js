@@ -171,9 +171,9 @@ function unidade(u){
   <section class="cx caso" lang="es"><h2>Situación problemática</h2><blockquote>${esc(g.caso)}</blockquote></section>
   <div class="det guia"><div><div class="linha andam"><h2 class="gr-t">Checklist de los temas</h2><span><b data-tot="${u.id}">${feitos(u.id)}/${quantos(u.id)}</b> completados</span></div>
    ${g.grupos.map(b=>grupoHtml(u.id,b.id,b.n)).join("")}${grupoHtml(u.id,"","Otros ítems")}${volta}</div>
-  <div class="lat"><section class="cx" lang="es"><h2>Objetivos específicos</h2>${pontos(g.especificos)}<h2>Objetivos generales</h2>${pontos(g.generales)}</section>
+  <div class="lat"><section class="cx" lang="es">${g.especificos.length?`<h2>Objetivos específicos</h2>${pontos(g.especificos)}<h2>Objetivos generales</h2>`:"<h2>Objetivos</h2>"}${pontos(g.generales)}</section>
    ${suas}
-   <section class="cx" lang="es"><h2>Bibliografía</h2>${g.biblio.map(([n,l])=>`<h3>${esc(n)}</h3>${pontos(l)}`).join("")}<p class="fonte">Guía ${u.a.id==="cyd"?"Crecimiento y Desarrollo":u.a.n} 2026, FCM UNR, ${esc(g.pag)}.</p></section></div></div>`
+   <section class="cx" lang="es"><h2>Bibliografía</h2>${g.biblio.map(([n,l])=>`<h3>${esc(n)}</h3>${pontos(l)}`).join("")}<p class="fonte">Guía ${{cyd:"Crecimiento y Desarrollo",tytl:"Trabajo y Tiempo Libre"}[u.a.id]||u.a.n} 2026, FCM UNR, ${esc(g.pag)}.</p></section></div></div>`
   :`<div class="det"><section class="cx"><h2 style="margin-bottom:12px">Checklist de la unidad</h2>${itensHtml(u.id)}${volta}</section>${suas}</div>`);
   ajusta();
 }

@@ -63,6 +63,16 @@ nor:()=>eje+`<path d="${pt(60,t=>[56+290*t,134-106*Math.exp(-Math.pow((t-.5)*5,2
 vac:()=>`<g transform="rotate(-14 200 80)"><rect x="110" y="60" width="150" height="40" rx="6" fill="${N}" opacity=".35" stroke="${B}" stroke-width="3"/><rect x="172" y="63" width="85" height="34" rx="3" fill="${L}"/>${li("M260 80H336",B,4)}${li("M110 80H62M62 60V100M118 48V112",B,6)}${li("M150 60v12M190 60v12M230 60v12","#0B3D2E",3)}</g>`+ci(350,52,5,L)+ci(362,68,3.5,L),
 /* integrar: ideas unidas */
 auto:()=>li("M200 80L104 42M200 80L296 42M200 80L88 116M200 80L312 116M104 42L88 116M296 42L312 116M104 42H296",B,3,.4)+ci(104,42,16,V)+ci(296,42,16,A)+ci(88,116,16,N)+ci(312,116,16,R)+ci(200,80,26,L)+li("M189 81l8 8 15-17","#0B3D2E",5),
+/* TyTL: fuerza, trabajo, vaso, latido, flujo, respiración, documento, hemo, día y noche */
+fza:()=>`<rect x="150" y="44" width="70" height="60" rx="5" fill="${A}"/>`+li("M60 120H340",B,4,.6)+li("M185 104V120",B,4,.6)+flecha(230,74,330,74,L,1)+li("M60 60H132M60 80H120",V,5,.7),
+tra:()=>an(150,80,42,L,8)+re(8,i=>{const a=i*Math.PI/4;return li(`M${150+46*Math.cos(a)} ${80+46*Math.sin(a)}L${150+58*Math.cos(a)} ${80+58*Math.sin(a)}`,L,12)})+an(270,80,50,B,5)+li("M270 80V46M270 80L294 94",A,6),
+vas:()=>li("M30 50Q120 30 200 50T370 50M30 112Q120 92 200 112T370 112",R,8)+[[70,78],[126,66],[182,80],[240,86],[300,74],[344,84]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="17" ry="10" fill="${R}" opacity=".85"/>`).join("")+flecha(120,136,280,136,L,1),
+ecg:()=>re(9,i=>li(`M${40+i*40} 16V144`,V,1,.35))+re(4,i=>li(`M30 ${28+i*36}H370`,V,1,.35))+li("M30 90H80Q92 70 104 90H120L128 98L142 24L156 122L164 90H190Q210 62 230 90H250Q262 70 274 90H288L296 98L310 24L324 122L332 90H370",L,4),
+flu:()=>li("M30 30H370M30 130H370",B,6,.7)+[46,63,80,97,114].map((y,i)=>flecha(46,y,46+[90,190,270,190,90][i],y,i===2?L:V,1)).join(""),
+res:()=>eje+li(pt(120,t=>[56+290*t,t<.55?92-14*Math.sin(t*40):t<.68?92-14*Math.sin(22)-62*Math.sin((t-.55)/.13*Math.PI/2):t<.84?16+(t-.68)/.16*112:128-(t-.84)/.16*36]),L,4),
+doc:()=>`<rect x="128" y="14" width="112" height="134" rx="8" fill="${B}"/>`+li("M146 44H220M146 64H220M146 84H200","#0B3D2E",5,.6)+an(214,118,18,R,5)+li("M262 128L330 38",A,12)+li("M262 128L254 142",L,6)+li("M150 122q10-14 18 0t18 0","#0B3D2E",3),
+hem:()=>`<path d="M200 20l52 22 22 38-22 38-52 22-52-22-22-38 22-38z" fill="${R}" opacity=".3" stroke="${R}" stroke-width="4"/>`+[[200,38],[242,80],[200,122],[158,80]].map(([x,y])=>`<path d="${hex(x,y,16)}" fill="${N}"/>`+li(`M${x} ${y}L200 80`,B,3)).join("")+ci(200,80,17,L),
+cir:()=>`<path d="M200 80m-60 0a60 60 0 0 1 60-60v120a60 60 0 0 1-60-60z" fill="${A}"/><path d="M200 20a60 60 0 0 1 0 120z" fill="${N}" opacity=".6"/>`+an(200,80,60,B,4)+li("M200 80L236 50",R,6)+ci(200,80,6,B)+li("M96 80H112M112 36l12 10M112 124l12-10",A,5)+ci(300,54,3,B)+ci(326,86,3,B)+ci(296,112,3,B),
 /* nutrición: glúcido, lípido, plato, balance */
 glu:()=>`<path d="${hex(130,80,40)}" fill="${A}" fill-opacity=".25" stroke="${A}" stroke-width="5"/><path d="${hex(262,80,40)}" fill="${L}" fill-opacity=".2" stroke="${L}" stroke-width="5"/>`+li("M165 100L196 116L227 100",B,5,.8)+ci(196,116,10,R)+[[130,40],[262,40]].map(([x,y])=>ci(x,y,9,R)).join(""),
 lip:()=>`<rect x="60" y="28" width="16" height="104" rx="8" fill="${V}"/>`+[40,80,120].map((y,j)=>ci(88,y,9,R)+li(pt(13,t=>[100+240*t,y+(Math.round(t*13)%2?-8:8)]),[A,L,N][j],5)).join(""),
@@ -80,8 +90,12 @@ const G={"cyd-1":{ana:"l:cuerpo-frente@50% 3%",col:"l:dorso@50% 30%",cra:"a:hues
 "cyd-11":{ana:"a:rodilla",mus:"a:gluteos",vas:"l:mi-gluteos@50% 28%",fsl:"ref",his:"f:osteon@50% 50%"},
 "cyd-12":{ana:"a:ojo",aud:"ore",fis:"len",son:"son",vis:"f:retina@50% 40%",oid:"oid",his:"f:coclea@40% 60%"},
 "nutricion-1":{bio:"bio",fis:"fis"},"nutricion-2":{ana:"a:masticacion",his:"f:acino@60% 60%",fsl:"hor"},"nutricion-3":{fsl:"hor",his:"f:adiposo@50% 50%"},"nutricion-4":{ana:"a:abdomen"},
-"nutricion-5":{ana:"a:celiaco",his:"f:caliciforme@50% 40%",fis:"mem",gen:"soc"},"nutricion-6":{ana:"a:porta",his:"f:islote@50% 45%"},"nutricion-7":{fsl:"hor",fos:"f:hueso-medula@50% 50%",his:"f:embrion@50% 45%",ana:"l:abdomen-frente@50% 60%"},"nutricion-8":{ana:"a:digestivo"}};
-const VAR={act:"auto",inm:"ac",inn:"ac",adq:"ac",som:"sin",vis:"len",aud:"ore",ana:"auto",his:"auto",mus:"auto",vas:"auto",sn:"sin"};
+"nutricion-5":{ana:"a:celiaco",his:"f:caliciforme@50% 40%",fis:"mem",gen:"soc"},"nutricion-6":{ana:"a:porta",his:"f:islote@50% 45%"},"nutricion-7":{fsl:"hor",fos:"f:hueso-medula@50% 50%",his:"f:embrion@50% 45%",ana:"l:abdomen-frente@50% 60%"},"nutricion-8":{ana:"a:digestivo"},
+"tytl-1":{ana:"a:caja",his:"f:musculo-esqueletico@50% 50%",fsl:"pot",fis:"fza",tra:"tra"},"tytl-2":{fsl:"ref"},"tytl-3":{ana:"a:corazon",his:"f:arteria-vena@50% 50%",cir:"vas",cor:"ecg",fis:"flu",inf:"soc",men:"sal"},
+"tytl-4":{ana:"a:pulmones",his:"f:epitelio-ciliado@50% 40%",fsl:"res",fis:"flu",pre:"doc"},"tytl-5":{his:"f:frotis@50% 50%",fsl:"res",fis:"fis",qui:"hem"},
+"tytl-6":{ana:"a:mediastino",emb:"f:embrion@50% 45%",fsl:"vas",ecg:"ecg",tem:"fsl",fis:"flu",qui:"glu",sem:"ecg",tra:"tra",soc:"soc"},"tytl-7":{ana:"a:nervioso",his:"f:suprarrenal@50% 50%",est:"fsl",aut:"sin",sup:"hor",qui:"enz",tra:"tra"},
+"tytl-8":{ana:"a:mediastino",eje:"res",rit:"cir",hor:"hor",qui:"glu",soc:"soc"},"tytl-9":{fsl:"vas",fis:"fsl",tra:"doc"}};
+const VAR={act:"auto",inm:"ac",inn:"ac",adq:"ac",inf:"soc",men:"sal",tra:"tra",pre:"doc",cor:"ecg",aut:"sin",est:"fsl",som:"sin",vis:"len",aud:"ore",ana:"auto",his:"auto",mus:"auto",vas:"auto",sn:"sin"};
 const de=(up,id)=>{const c=G[up]?.[id]||(DIB[id]?id:VAR[id])||"auto",[,t,n,p]=c.match(/^([afl]):([\w-]+)(?:@(.+))?$/)||[];
   if(!t)return`<div class="rs-tapa" aria-hidden="true"><svg viewBox="0 0 400 160">${DIB[c]()}</svg></div>`;
   return`<div class="rs-tapa ${t==="a"?"vista":""}" aria-hidden="true"><img src="${t==="a"?"../atlas/laminas/":"resumenes/laminas/"+(t==="f"?"foto-":"")}${n}.webp" alt="" loading="lazy" decoding="async"${p?` style="object-position:${p}"`:""}></div>`};

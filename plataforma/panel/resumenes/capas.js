@@ -94,7 +94,9 @@ const G={"cyd-1":{ana:"l:cuerpo-frente@50% 3%",col:"l:dorso@50% 30%",cra:"a:hues
 "tytl-1":{ana:"a:caja",his:"f:musculo-esqueletico@50% 50%",fsl:"pot",fis:"fza",tra:"tra"},"tytl-2":{fsl:"ref"},"tytl-3":{ana:"a:corazon",his:"f:arteria-vena@50% 50%",cir:"vas",cor:"ecg",fis:"flu",inf:"soc",men:"sal"},
 "tytl-4":{ana:"a:pulmones",his:"f:epitelio-ciliado@50% 40%",fsl:"res",fis:"flu",pre:"doc"},"tytl-5":{his:"f:frotis@50% 50%",fsl:"res",fis:"fis",qui:"hem"},
 "tytl-6":{ana:"a:mediastino",emb:"f:embrion@50% 45%",fsl:"vas",ecg:"ecg",tem:"fsl",fis:"flu",qui:"glu",sem:"ecg",tra:"tra",soc:"soc"},"tytl-7":{ana:"a:nervioso",his:"f:suprarrenal@50% 50%",est:"fsl",aut:"sin",sup:"hor",qui:"enz",tra:"tra"},
-"tytl-8":{ana:"a:mediastino",eje:"res",rit:"cir",hor:"hor",qui:"glu",soc:"soc"},"tytl-9":{fsl:"vas",fis:"fsl",tra:"doc"}};
+"tytl-8":{ana:"a:mediastino",eje:"res",rit:"cir",hor:"hor",qui:"glu",soc:"soc"},"tytl-9":{fsl:"vas",fis:"fsl",tra:"doc"},
+"sgyr-1":{ana:"a:pelvis",par:"a:pared",rep:"f:mitosis@50% 50%",det:"f:cariotipo@50% 40%",sal:"sal",sgr:"soc",gro:"soc",pre:"doc"},
+"sgyr-2":{ana:"a:genital",hif:"gen",him:"f:tubulo-seminifero@50% 50%",fsl:"hor",gon:"hor",sgr:"nor",sal:"sal",gro:"soc",soc:"soc",act:"doc"},"sgyr-3":{ana:"a:genital",mam:"a:linfatico",emb:"f:placenta@50% 50%",cic:"hor",ges:"gen",sgr:"nor",sal:"sal",gro:"doc",soc:"soc",act:"a:pelvis"},"sgyr-4":{ana:"a:arterial",fsl:"hor",sal:"sal",gro:"doc",soc:"soc",act:"doc"}};
 const VAR={act:"auto",inm:"ac",inn:"ac",adq:"ac",inf:"soc",men:"sal",tra:"tra",pre:"doc",cor:"ecg",aut:"sin",est:"fsl",som:"sin",vis:"len",aud:"ore",ana:"auto",his:"auto",mus:"auto",vas:"auto",sn:"sin"};
 const de=(up,id)=>{const c=G[up]?.[id]||(DIB[id]?id:VAR[id])||"auto",[,t,n,p]=c.match(/^([afl]):([\w-]+)(?:@(.+))?$/)||[];
   if(!t)return`<div class="rs-tapa" aria-hidden="true"><svg viewBox="0 0 400 160">${DIB[c]()}</svg></div>`;

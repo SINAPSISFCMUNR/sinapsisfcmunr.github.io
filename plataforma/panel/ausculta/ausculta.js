@@ -15,9 +15,10 @@ const puro=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().re
 const CALMO=matchMedia("(prefers-reduced-motion: reduce)");
 
 /* ---------- audio ---------- */
-let ac,ent,gan,seco,rico,ana,src=null,son=null,t0=0,cuadro=0;
+let ac,ent,gan,seco,rico,ana,src=null,son=null,t0=0,cuadro=0,mira=0,fallo=false;
 function motor(){
-  if(ac)return;ac=new(window.AudioContext||window.webkitAudioContext)();ent=ac.createGain();seco=ac.createGain();rico=ac.createGain();gan=ac.createGain();
+  if(ac)return;/* en iPad y iPhone, el modo silencio apaga el audio calculado si no se pide como reproducción */try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}
+  const yo=ac=new(window.AudioContext||window.webkitAudioContext)();yo.onstatechange=()=>{if(ac===yo&&yo.state!=="running"&&yo.state!=="suspended"&&suena())corto()};ent=ac.createGain();seco=ac.createGain();rico=ac.createGain();gan=ac.createGain();
   /* los parlantes chicos no llegan a los graves: se suman armónicos para que el oído los reconozca */
   const f=ac.createBiquadFilter(),w=ac.createWaveShaper(),h=ac.createBiquadFilter(),c=new Float32Array(2049);for(let i=0;i<2049;i++){const x=(i-1024)/1024;c[i]=Math.tanh(4.5*x+1.1)-Math.tanh(1.1)}
   f.type="lowpass";f.frequency.value=260;w.curve=c;w.oversample="2x";h.type="highpass";h.frequency.value=170;
@@ -32,11 +33,15 @@ function pon(){
   const b=ac.createBuffer(1,s.y.length,s.sr);b.copyToChannel?b.copyToChannel(s.y,0):b.getChannelData(0).set(s.y);
   const g=ac.createGain(),n=ac.createBufferSource(),t=ac.currentTime;n.buffer=b;n.loop=true;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.04);n.connect(g).connect(ent);n.start(t,fr*s.dur);src={n,g};t0=t-fr*s.dur;onda()}
 function quita(){if(!src?.n)return;const{n,g}=src,t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.04);n.stop(t+.06);src=null}
-function toca(){try{motor();ac.resume()}catch{return}if(!src)src={};volumen();son=null;pon();boton();cancelAnimationFrame(cuadro);cuadro=requestAnimationFrame(anima)}
+/* el sistema puede cortar el audio (llamada, pantalla bloqueada, otra app): ahí el botón vuelve a "Escuchar" y el próximo toque abre un audio nuevo */
+function suelta(){clearTimeout(mira);if(ac){const v=ac;ac=null;try{v.close()?.catch?.(()=>{})}catch{}}src=null;son=null;fallo=false}
+function corto(){para();fallo=true}
+const viva=()=>!!src&&ac?.state==="running";
+function toca(){if(ac&&(fallo||ac.state==="closed"))suelta();try{motor();ac.resume()?.catch?.(()=>{})}catch{return}clearTimeout(mira);mira=setTimeout(()=>{if(suena()&&!viva())corto()},1200);if(!src)src={};volumen();son=null;pon();boton();cancelAnimationFrame(cuadro);cuadro=requestAnimationFrame(anima)}
 function para(){quita();src=null;boton();cancelAnimationFrame(cuadro);dibuja(-1)}
 const suena=()=>!!src;
 function boton(){const b=$("#au-play");if(!b)return;b.setAttribute("aria-label",suena()?"Pausar":"Escuchar");b.classList.toggle("on",suena());$(".au-lam")?.classList.toggle("on",suena())}
-addEventListener("visibilitychange",()=>{if(document.hidden&&suena())para()});
+addEventListener("visibilitychange",()=>{if(document.hidden&&ac){para();suelta()}});
 
 /* ---------- onda ---------- */
 let picos=null,hoja=0;
@@ -78,7 +83,8 @@ function aparato(){
   ctl=`<div class="au-ctl">${cor?`<label class="au-r">Frecuencia: <span id="au-fc">${E.fc}</span> por minuto<input type="range" id="au-rfc" min="50" max="120" step="2" value="${E.fc}"></label>`:""}<label class="au-r">Volumen<input type="range" id="au-vol" min="0" max="1" step=".02" value="${E.vol}"></label></div>`;
   return`<div class="au-vis"><canvas id="au-onda" role="img" aria-label="Forma del sonido"></canvas><div id="au-marcas" class="${cor&&!pr?"":"pul"}" aria-hidden="true"></div></div>
   <div class="au-rep"><button id="au-play" data-au="play" class="${suena()?"on":""}" aria-label="${suena()?"Pausar":"Escuchar"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-t" d="M8 5.500v13l11-6.500z"/><path class="i-p" d="M7 5.500h3.500v13H7zM13.500 5.500H17v13h-3.500z"/></svg></button><div class="au-segs">${cor?`<div class="seg" role="group" aria-label="Parte del estetoscopio">${boton2("memb","d","Diafragma",E.memb==="d")}${boton2("memb","c","Campana",E.memb==="c")}</div>`:""}${pr&&cor?"":sal}</div></div>
-  ${pr?`<details class="au-aj"><summary>Ajustes de sonido</summary>${cor?sal:""}${ctl}</details>`:ctl}`}
+  <details class="au-aj au-ay"><summary>¿No se escucha?</summary><ol><li>Subí el volumen con los botones del aparato mientras suena.</li><li>Si usás auriculares por Bluetooth, fijate que estén conectados, o apagá el Bluetooth para escuchar por el parlante.</li><li>En el iPad o el iPhone, sacá el modo silencio.</li><li>Elegí Parlantes si no usás auriculares. Los ruidos del corazón son muy graves y los parlantes chicos casi no los reproducen.</li><li>Cerrá las otras aplicaciones con sonido y recargá la página.</li></ol></details>
+  ${pr?`<details class="au-aj" id="au-mas"><summary>Ajustes de sonido</summary>${cor?sal:""}${ctl}</details>`:ctl}`}
 const cabeza=()=>topo("Auscultación virtual","Apoyá el estetoscopio, escuchá y reconocé los ruidos normales y patológicos.")+
   `<div class="au-top"><div class="seg gr" role="group" aria-label="Modo">${boton2("modo","explorar","Explorar",E.modo==="explorar")}${boton2("modo","practicar","Practicar",E.modo==="practicar")}</div>${E.modo==="explorar"?`<div class="seg gr" role="group" aria-label="Sistema">${boton2("sis","c","Corazón",E.sis==="c")}${boton2("sis","p","Pulmón",E.sis==="p")}</div>`:""}</div>`;
 const NOTA=`<p class="cred au-nota">Los sonidos están generados por computadora para estudiar el momento, el tono y la forma de cada ruido. No son grabaciones de pacientes. Con auriculares se escuchan mejor los graves. En el iPhone, sacá el modo silencio. Lámina: BodyParts3D, © The Database Center for Life Science, CC BY 4.0.</p>`;
@@ -96,20 +102,20 @@ function ficha(){
   <div class="au-acc">${E.p!==c.foco||E.memb!==c.memb?`<button class="btn" data-au="mejor">Ir al mejor punto</button>`:""}${nor?"":`<button class="btn vz" data-au="cmp" aria-pressed="${E.cmp}">${E.cmp?"Volver a "+esc(c.n.toLowerCase()):"Comparar con lo normal"}</button>`}</div>
   <dl>${[["Cómo suena",c.oye],["Dónde escuchar",c.donde],["Posición y estetoscopio",`${pt[1]}. ${c.pos}. ${SONIDOS.esCor(c.id)?c.memb==="c"?"Usá la campana, apoyada suave":"Usá el diafragma, bien apoyado":"Usá el diafragma"}.`],["Por qué se produce",c.porque],[nor||/nor$/.test(c.g)?"Significado":"Causas frecuentes",c.causas],["En el examen",c.man],["No lo confundas",c.dif]].map(([t,x])=>`<div><dt>${t}</dt><dd>${esc(x)}</dd></div>`).join("")}</dl>`}
 /* cambia solo lo necesario, para no cortar el sonido ni mover la página */
-function parte(...q){if(q.includes("lam")){$("#au-lamina").innerHTML=lamina();traza();campana()}if(q.includes("apa")){const o=$(".au-aj")?.open;$("#au-aparato").innerHTML=aparato();if(o)$(".au-aj").open=true}if(q.includes("lis")){$("#au-lista").innerHTML=lista();centra()}if(q.includes("fic"))$("#au-ficha").innerHTML=ficha();pon()}
+function parte(...q){if(q.includes("lam")){$("#au-lamina").innerHTML=lamina();traza();campana()}if(q.includes("apa")){const o=$("#au-mas")?.open,y=$(".au-ay")?.open;$("#au-aparato").innerHTML=aparato();if(o)$("#au-mas").open=true;if(y)$(".au-ay").open=true}if(q.includes("lis")){$("#au-lista").innerHTML=lista();centra()}if(q.includes("fic"))$("#au-ficha").innerHTML=ficha();pon()}
 function elige(id){const c=caso(id);E.id=id;E.cmp=false;E.p=c.foco;E.lam=lam(c.foco);E.memb=c.memb;if(SONIDOS.esCor(id))E.fc=SONIDOS.FC(id)}
 function hacer(f,v){
   if(f==="play")return suena()?para():toca();
   if(f==="modo"){if(E.modo===v)return;para();E.modo=v;E.cmp=false;P.c=null;P.fase="";if(v==="explorar"){elige(E.id);E.sis=caso(E.id).s}return pinta()}
   if(f==="sis"){if(E.sis===v)return;para();E.sis=v;elige(v==="c"?"normal":"mv");return pinta()}
-  if(f==="id"){elige(v);if(!suena())toca();parte("lam","apa","lis","fic");$(`#au-lista [data-v="${v}"]`)?.focus({preventScroll:true});return}
+  if(f==="id"){elige(v);if(!viva())toca();parte("lam","apa","lis","fic");$(`#au-lista [data-v="${v}"]`)?.focus({preventScroll:true});return}
   if(f==="grupo"){hacer("id",AUSCULTA.casos.find(c=>c.g===v).id);$(`#au-lista [data-v="${v}"]`)?.focus({preventScroll:true});return}
-  if(f==="p"){E.p=v;if(!suena())toca();$$("#au-lamina .au-pt").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));const q=LAM[E.lam][1][v];$(".au-foco").innerHTML=`<b>${q[1]}</b> ${q[2]}.`;campana();pon();if(E.modo==="explorar")$("#au-ficha .au-acc").outerHTML=ficha().match(/<div class="au-acc">[\s\S]*?<\/div>/)[0];return}
+  if(f==="p"){E.p=v;if(!viva())toca();$$("#au-lamina .au-pt").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));const q=LAM[E.lam][1][v];$(".au-foco").innerHTML=`<b>${q[1]}</b> ${q[2]}.`;campana();pon();if(E.modo==="explorar")$("#au-ficha .au-acc").outerHTML=ficha().match(/<div class="au-acc">[\s\S]*?<\/div>/)[0];return}
   if(f==="lam"){if(E.lam===v)return;E.lam=v;const par={ad:"esd",ai:"esi",md:"emd",mi2:"emi",bd:"ebd",bi:"ebi",tq:"emd"};E.p=v==="espalda"?par[E.p]||"ebd":Object.keys(par).find(k=>par[k]===E.p)||"bd";return parte("lam",...(E.modo==="explorar"?["fic"]:[]))}
-  if(f==="mejor"){const c=caso(E.id);E.p=c.foco;E.lam=lam(c.foco);E.memb=c.memb;if(!suena())toca();return parte("lam","apa","fic")}
+  if(f==="mejor"){const c=caso(E.id);E.p=c.foco;E.lam=lam(c.foco);E.memb=c.memb;if(!viva())toca();return parte("lam","apa","fic")}
   if(f==="memb"){E.memb=v;parte("apa",...(E.modo==="explorar"?["fic"]:[]));return}
   if(f==="parl"){E.parl=v==="1";volumen();return parte("apa")}
-  if(f==="cmp"){E.cmp=!E.cmp;if(!suena())toca();parte("lam","fic");$("[data-au=cmp]")?.focus({preventScroll:true});return}
+  if(f==="cmp"){E.cmp=!E.cmp;if(!viva())toca();parte("lam","fic");$("[data-au=cmp]")?.focus({preventScroll:true});return}
   if(f==="serie")return empieza(SERIES[+v][2],SERIES[+v][0]);
   if(f==="otra")return empieza(P.serie,P.nombre);
   if(f==="series"){P.c=null;P.fase="";return pinta()}
@@ -124,7 +130,7 @@ function empieza(l,n){Object.assign(P,{serie:l,nombre:n,fila:[0,1,2].flatMap(r=>
 function pone(){
   if(P.i>=P.fila.length){P.fase="fin";para();return pinta()}
   const[id,r]=P.fila[P.i],antes=!!$("#au-preg")&&P.c&&SONIDOS.esCor(P.c.id)===SONIDOS.esCor(id);P.c=caso(id);P.ronda=r;P.fase="escribe";P.fallos=0;elige(id);E.sis=P.c.s;E.cmp=false;
-  if(!suena())toca();if(antes){$("#au-preg").innerHTML=pregunta();parte("lam","apa");foco()}else pinta();pon()}
+  if(!viva())toca();if(antes){$("#au-preg").innerHTML=pregunta();parte("lam","apa");foco()}else pinta();pon()}
 const pista=n=>[...n].map((c,i)=>/[a-záéíóúñü0-9]/i.test(c)&&i&&n[i-1]!==" "&&i%3?"·":c).join("");
 function pregunta(){
   const n=P.c.n,r=P.ronda,bien=P.fase!=="escribe",pct=(P.i+(bien?1:0))/P.fila.length*100;
@@ -156,7 +162,8 @@ let espera;T.addEventListener("input",e=>{const i=e.target.id;if(i==="au-resp")r
 let arr=false,mov=false;
 T.addEventListener("pointerdown",e=>{const l=e.target.closest(".au-lam");if(!l||e.target.closest(".au-lado"))return;arr=l;mov=false;arr.x=e.clientX;arr.y=e.clientY});
 addEventListener("pointermove",e=>{if(!arr||(!mov&&Math.hypot(e.clientX-arr.x,e.clientY-arr.y)<8))return;mov=true;const r=arr.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;let m=null;for(const k in LAM[E.lam][1]){const[a,b]=pos(E.lam,k),d=Math.hypot(a-x,(b-y)*.76);if(!m||d<m.d)m={k,d}}if(m.k!==E.p&&m.d<9)hacer("p",m.k)});
-for(const t of["pointerup","pointercancel"])addEventListener(t,()=>{arr=false});
+/* con el dedo, el navegador recién deja sonar al soltar */
+addEventListener("pointerup",()=>{if(arr&&mov&&!viva())toca();arr=false});addEventListener("pointercancel",()=>{arr=false});
 addEventListener("resize",()=>{if($("#au-onda"))onda()});
 addEventListener("hashchange",()=>{if(!location.hash.startsWith("#auscultacion")&&suena())para()});
 window.__au={E,P,SERIES,suena,hacer,puro,get ac(){return ac}};
